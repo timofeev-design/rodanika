@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+<title>Роданика — Золотой час на камне (концепт)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--sky:#F5E8CF;--ink:#3B1A12;--red:#8F1B22;--btn:#E0262B}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--sky)}
+  body{font-family:'Noto Sans',sans-serif,system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+
+  .top{position:fixed;inset:0 0 auto 0;z-index:30;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;padding:34px 64px;transition:transform .8s cubic-bezier(.25,.1,.25,1),opacity .6s ease}
+  .top.hide{transform:translateY(-100%);opacity:0}
+  /* при возврате меню прокруткой вверх — короткая шапка: без телефона и почты, кнопка «Меню» красная */
+  .top.mini .phone,.top.mini .mail{display:none}
+  .top.mini .menu{background:var(--red);color:#FFF3E2}.top.mini .menu:hover{background:#C2283F}
+  @media (prefers-reduced-motion:reduce){.top{transition:none}}
+  .menu{justify-self:start;display:inline-flex;align-items:center;gap:10px;height:42px;padding:0 17px;border:0;border-radius:21px;background:rgba(255,255,255,.9);color:var(--red);font:700 16px/1 'Noto Sans',sans-serif;cursor:pointer;transition:transform .15s ease,background .2s,color .2s}
+  .menu{margin-left:-10px}.menu:hover{background:var(--red);color:#FFF3E2}.menu:active{transform:scale(.97)}
+  .menu i{position:relative;display:block;width:18px;height:12px}
+  .menu i::before,.menu i::after{content:"";position:absolute;left:0;width:18px;height:2px;border-radius:1px;background:currentColor}
+  .menu i::before{top:2px}.menu i::after{top:8px}
+  .logo-wrap{display:block;width:230px;margin-top:1px;color:var(--red)}
+  .logo-wrap svg{display:block;width:100%;height:auto}
+  .contacts{justify-self:end;text-align:right}
+  .soc{display:flex;gap:8px;justify-content:flex-end}
+  .soc a{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.9);transition:transform .15s ease,background .2s,color .2s}
+  .soc a:hover{background:var(--red);color:#FFF3E2}.soc a:active{transform:scale(.94)}
+  .soc a{color:var(--red)}.soc svg{width:20px;height:20px;display:block}.soc svg [fill]:not([fill=none]){fill:currentColor}
+  .phone{display:block;margin-top:12px;font:700 21px/1.3 'Noto Sans',sans-serif;color:var(--red);text-decoration:none}
+  .mail{display:block;font:400 14px/1.3 'Noto Sans',sans-serif;color:var(--red);opacity:.8;text-decoration:none}
+  a:focus-visible,button:focus-visible{outline:3px solid var(--btn);outline-offset:3px}
+
+  .hero{position:relative;height:var(--H,220vh)}
+  .stick{position:sticky;top:0;height:var(--fh,100vh);overflow:hidden;background:var(--sky)}
+
+  /* сцена 1440×900, вписывается «по обложке» */
+  .stage{position:absolute;left:0;top:0;width:1472px;height:950px;transform-origin:0 0;will-change:transform}
+  .scene{position:absolute;left:0;top:50px;width:1472px;height:1320px;background:url(img/scene.jpg) 0 0/100% 100% no-repeat}   /* фото 1472×920 + продление вниз в тёплую тень, без стыка */
+  .scene::after{display:none}
+  .lbl{position:absolute;display:block;pointer-events:none}   /* настоящие этикетки поверх фото: чёткие на любом экране, свет и цвет взяты со сцены */
+  .fadeout{position:absolute;left:0;right:0;top:100vh;height:400px;pointer-events:none;background:linear-gradient(rgba(30,18,8,0),rgba(30,18,8,.16) 30%,rgba(30,18,8,.38) 65%,rgba(30,18,8,.55))}   /* низ с травой слегка затемнён: кнопка контрастнее, переход к ленте мягче; фото видно */
+  .haze{position:absolute;inset:0;background:linear-gradient(var(--sky) 55%,rgba(245,232,207,.6));pointer-events:none;will-change:opacity}
+  .rockcut::before{display:none}
+  .rockcut{-webkit-mask-image:radial-gradient(ellipse 33% 31% at 50% 86%,#000 88%,transparent 100%);mask-image:radial-gradient(ellipse 33% 31% at 50% 86%,#000 88%,transparent 100%)}
+  .scene::before{content:"";position:absolute;left:0;right:0;top:-60px;height:260px;background:linear-gradient(var(--sky) 40%,rgba(245,232,207,0))}
+
+  /* продукты: отдельный слой, из крупного плана снизу встают на камень */
+  .prod{position:absolute;left:0;top:0;width:1440px;height:950px;transform-origin:0 0;will-change:transform}
+  .p{position:absolute}
+  .prod .p,.prod .sh,#rock{display:none}   /* напитки теперь на самой фотографии */
+  .p{isolation:isolate}
+  .p img{display:block;width:100%;height:auto}
+  .sh{position:absolute;border-radius:50%}
+  .sh.cast{height:30px;background:radial-gradient(closest-side,rgba(24,13,5,.78),rgba(24,13,5,.32) 55%,rgba(24,13,5,0));filter:blur(2.5px);transform-origin:85% 40%;transform:scaleX(2.3) scaleY(.8)}
+  .sh.far{height:46px;background:radial-gradient(closest-side,rgba(28,16,6,.38),rgba(28,16,6,0));filter:blur(7px);transform-origin:80% 50%;transform:scaleX(1.5)}
+  .sh.ao{height:6px;background:rgba(8,5,2,1);filter:blur(1px)}
+  .p img{filter:sepia(.2) saturate(.9) brightness(.86) contrast(.93)}   /* контровой закат: фронт продуктов в тени, тёплая дымка */
+  .p::after{content:"";position:absolute;inset:0;pointer-events:none;
+    -webkit-mask:var(--m) center/100% 100% no-repeat;mask:var(--m) center/100% 100% no-repeat;
+    background:linear-gradient(90deg,rgba(255,190,100,.75) 0,rgba(255,190,100,0) 18%,rgba(255,190,100,0) 72%,rgba(255,200,120,.9) 100%),
+               linear-gradient(0deg,rgba(30,16,6,.75) 0,rgba(30,16,6,.3) 7%,rgba(40,22,10,0) 26%),
+               linear-gradient(180deg,rgba(255,214,150,.35) 0,rgba(255,214,150,0) 30%);
+    mix-blend-mode:soft-light}
+
+  .badge{position:absolute;width:190px;opacity:0;will-change:transform,opacity}
+  .bd{position:relative;width:100%;height:150px;border-radius:28px;background:#8E1B3A;color:#FFF3E2;transform:rotate(var(--r,0deg));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:40px 14px 16px;box-shadow:0 10px 24px rgba(60,20,10,.18)}
+  .bd .icw{position:absolute;left:50%;top:-38px;width:76px;height:76px;margin-left:-38px;border-radius:50%;background:#8E1B3A;display:grid;place-items:center;box-shadow:0 6px 14px rgba(60,20,10,.16)}
+  .bd .icw::before{content:'';position:absolute;inset:6px;border-radius:50%;border:2px solid #FFF3E2}
+  .bd .ic{width:34px;height:30px;display:block;overflow:visible;color:#FFF3E2;position:relative}
+  .bd b{display:block;font:800 31px/1 'Noto Sans',sans-serif;letter-spacing:-.04em;white-space:nowrap}
+  .bd small{display:block;font:600 13px/1.15 'Noto Sans',sans-serif;letter-spacing:0}
+  /* живые иконки в плашках */
+  .ic-truck{animation:icDrive 2.4s ease-in-out infinite}
+  @keyframes icDrive{0%,100%{transform:translateX(-4px)}45%{transform:translateX(5px)}50%{transform:translateX(5px) translateY(-2px) rotate(-3deg)}58%{transform:translateX(4px)}}
+  .ic-shop{animation:icShop 2.6s cubic-bezier(.3,.7,.4,1) infinite;transform-origin:50% 100%}
+  @keyframes icShop{0%,55%,100%{transform:scale(1)}65%{transform:scale(1.18,.86)}75%{transform:scale(.92,1.14) translateY(-5px)}85%{transform:scale(1.04,.97)}}
+  .ic-shop .awn{transform-box:fill-box;transform-origin:50% 0;animation:icAwn 2.6s ease-in-out infinite}
+  @keyframes icAwn{0%,100%{transform:skewX(0)}30%{transform:skewX(-8deg)}60%{transform:skewX(6deg)}}
+  .ic-cal .chk{stroke-dasharray:1;stroke-dashoffset:1;animation:icChk 2.4s ease-in-out infinite}
+  @keyframes icChk{0%,15%{stroke-dashoffset:1}45%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:1}}
+  .ic-cal{animation:icCal 2.4s ease-in-out infinite;transform-origin:50% 50%}
+  @keyframes icCal{0%,40%,100%{transform:rotate(0)}48%{transform:rotate(-8deg) scale(1.08)}56%{transform:rotate(6deg)}64%{transform:rotate(0)}}
+  @media (prefers-reduced-motion:reduce){.ic-truck,.ic-shop,.ic-shop .awn,.ic-cal,.ic-cal .chk{animation:none;stroke-dashoffset:0}}
+
+  canvas{position:absolute;left:0;top:0;width:100%;height:100vh;display:block;pointer-events:none;will-change:transform}
+  #birds{height:100vh;will-change:transform}
+  #grassBack{filter:none}   /* без CSS-размытия: оно и тормозило анимацию; глубина — цветом */
+  #grassNear{display:none}   /* ближний размытый слой не нужен */
+  #grass,#grassBack{transition:none}
+
+  .title{position:absolute;left:0;right:0;z-index:8;text-align:center;font:700 var(--fs,64px)/1.06 'Noto Sans',sans-serif;line-height:calc(var(--fs,64px)*.96 - 4px);letter-spacing:-.03em;text-transform:uppercase;white-space:nowrap;color:var(--red);top:0;transform-origin:50% 0;transform:translateY(var(--ty,120px)) scale(var(--ts,1));will-change:transform}
+
+  .ui{position:absolute;left:0;right:0;z-index:9;top:auto;bottom:var(--ub,120px);display:flex;justify-content:center;opacity:var(--uo,0);transform:translateY(calc((1 - var(--uo,0)) * 20px));pointer-events:none}
+  .ui>*{pointer-events:auto}
+  .ui.off>*{pointer-events:none}
+  .facts{display:flex;gap:40px;list-style:none}
+  .facts b{display:block;font:600 26px/1.1 'Noto Sans',sans-serif;letter-spacing:-.02em}
+  .facts span{display:block;margin-top:8px;font:500 13px/1.35 'Noto Sans',sans-serif}
+  .cta{display:inline-flex;align-items:center;height:68px;padding:0 44px;border-radius:99px;background:#D6324A;color:#fff;font:700 20px/1 'Noto Sans',sans-serif;text-decoration:none;transition:transform .15s ease,background .2s}
+  .cta:hover{background:#C2283F}.cta:active{transform:scale(.97)}
+
+  /* заставка: золотой час проявляется из света — сцена встаёт из засветки, строки заголовка выходят снизу, трава вырастает, пролетает стая, последней появляется шапка */
+  .veil{position:absolute;inset:0;z-index:7;background:#FFF3DA;pointer-events:none;will-change:opacity}
+  .sun{position:absolute;left:736px;top:600px;width:1400px;height:1400px;margin:-700px 0 0 -700px;border-radius:50%;pointer-events:none;mix-blend-mode:screen;z-index:1;
+    background:radial-gradient(closest-side,rgba(255,236,190,1),rgba(255,214,140,.75) 22%,rgba(255,196,110,.32) 48%,rgba(255,190,100,0) 72%);opacity:0;will-change:opacity,transform}
+  .title .ln{display:inline}
+  .title .ch{display:inline-block;will-change:transform,opacity,filter}
+  .title.go.settled .ch{will-change:auto;filter:none;transition:none}
+  .intro .title .ch{opacity:0;filter:blur(14px);transform:translateY(.28em) scale(1.35)}
+  .title.go .ch{opacity:1;filter:blur(0);transform:none;transition:opacity 1.8s cubic-bezier(.22,1,.36,1),filter 2.1s cubic-bezier(.22,1,.36,1),transform 2.4s cubic-bezier(.16,1,.3,1);transition-delay:var(--d,0s)}
+  .intro .top{opacity:0;transform:translateY(-28px);transition:none}
+  .top.go{transition:transform 1.6s cubic-bezier(.16,1,.3,1),opacity 1.2s ease}
+  @media (prefers-reduced-motion:reduce){.veil,.sun{display:none}.intro .title .ln>span{transform:none}.intro .top{opacity:1;transform:none}}
+
+  .band{position:relative;height:0;z-index:6}
+  .band svg{position:absolute;left:0;bottom:0;width:100%;height:auto;display:block;overflow:visible}
+  .bandTxt{font:700 72px/1 'Noto Sans',sans-serif;letter-spacing:-.03em;fill:#F5E8CF}
+  .blocks{background:#FFF6EC;position:relative;z-index:5;margin-top:calc(-110 * 100vw / 1440)}   /* блок 2 на 50 px выше */
+  .blocks iframe{display:block;width:100%;height:2140px;border:0}
+  /* блок 2: на время сцены броска страница сама держит рамку на месте — плавно, без отставания */
+  .blocks{position:relative}
+  #blocksFrame{position:sticky;top:0}
+  .after{min-height:60vh;background:#5a1426;color:#f5e8cf;display:grid;place-items:center;font:600 18px/1.4 'Noto Sans',sans-serif;text-align:center;padding:40px}
+
+  .mob,#sext{display:none}
+  #sext{position:absolute;left:0;top:0;width:1472px;height:1320px;transform-origin:0 0;background:url(img/scene.jpg) 0 0/100% 100% no-repeat}
+  @media (max-width:719px){
+    /* телефон: шапка — логотип по центру, справа бургер без подложки, соцсети и контакты убраны */
+    .top{grid-template-columns:44px 1fr 44px;align-items:center;padding:12px 14px}
+    .top .menu,.top.mini .menu,.top .menu:hover{grid-column:3;grid-row:1;justify-self:end;width:44px;height:44px;margin:0;padding:0;justify-content:center;background:none!important;color:var(--red)!important}
+    .menu span{display:none}
+    .menu i{width:24px;height:16px;background:linear-gradient(currentColor,currentColor) 0 7px/24px 2px no-repeat}
+    .menu i::before,.menu i::after{width:24px}.menu i::before{top:0}.menu i::after{top:14px}
+    .logo-wrap{grid-column:2;grid-row:1;justify-self:center;width:188px;margin:5px 0 0}
+    .contacts{display:none}
+    .top,.top.hide{position:absolute;transform:none;opacity:1}   /* шапка уезжает вместе с заголовком */
+    .top.mini{background:none}
+    .top .menu,.top.mini .menu{position:fixed;top:9px;right:14px;z-index:31}   /* меню едет за экраном, вровень с логотипом */
+    .top.mini .menu,.top.mini .menu:hover{background:rgba(142,27,58,.62)!important;color:#FFF3E2!important;border-radius:14px;box-shadow:none}   /* после первого экрана — полупрозрачный бордовый квадрат со скруглением, как карточки */
+    /* первый экран стоит в потоке страницы: без закрепления и без анимации по прокрутке */
+    .stick{position:relative;top:0!important;background:linear-gradient(var(--sky) 0 50%,#2b1a0f 50%)}
+    .title{line-height:calc(var(--fs,64px)*1.1);transform:translateY(var(--ty,120px))}
+    .ui{display:none}
+    #sext{display:block}
+    .prod .badge{display:none}
+    .mob{position:absolute;left:0;right:0;z-index:10;display:flex;flex-direction:column;align-items:center;gap:20px;padding:0 14px}
+    /* бейджи столбиком, проявляются по очереди при прокрутке */
+    .mob .row{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}
+    .mob .badge{position:relative;left:auto!important;top:auto!important;width:min(300px,80vw)!important;opacity:0;transform:none;translate:0 26px;transition:opacity .5s ease,translate .7s cubic-bezier(.2,.8,.2,1)}
+    .mob .badge.in{opacity:1;translate:0 0}
+    .mob .badge:nth-child(2){transition-delay:.08s}.mob .badge:nth-child(3){transition-delay:.16s}
+    .mob .bd{height:88px;border-radius:22px;padding:12px 14px 12px 88px;gap:4px;align-items:flex-start;text-align:left;box-shadow:0 8px 18px rgba(20,8,2,.28)}
+    .mob .bd .icw{left:14px;top:50%;width:60px;height:60px;margin:-30px 0 0}
+    .mob .bd .icw::before{inset:5px}
+    .mob .bd .ic{width:28px;height:25px}
+    .mob .bd b{font-size:27px}
+    .mob .bd small{font-size:13px;line-height:1.2}
+    .mob .bd{transform:rotate(calc(var(--r,0deg)*.35))}
+    .band svg{bottom:calc(-150px*var(--bk,1))}   /* лента уходит наискосок вниз — на второй блок */
+    .mob .cta{width:min(340px,88vw);justify-content:center;height:58px;padding:0;margin-top:10px;font-size:18px;text-transform:uppercase;letter-spacing:-.01em;opacity:0;translate:0 26px;transition:opacity .5s ease .24s,translate .7s cubic-bezier(.2,.8,.2,1) .24s,background-color .2s}
+    .mob .cta.in{opacity:1;translate:0 0}
+    .mob.off *{animation-play-state:paused!important}
+    .band svg{overflow:hidden}
+    .bandTxt{font-size:34px;letter-spacing:0}
+    .blocks{margin-top:0}
+    #blocksFrame{position:relative;top:0!important}
+  }
+</style>
+</head>
+<body class="intro">
+
+<header class="top">
+  <button class="menu" type="button"><i></i><span>Меню</span></button>
+  <a class="logo-wrap" href="#" aria-label="Роданика — на главную" id="logo"><svg class="logo" viewBox="0 0 193 34" aria-label="Роданика" role="img">
+<g>
+<path d="M95.314 8.17686V23.1765C95.7932 23.2204 96.2258 23.2588 96.7064 23.3026V27.9705H94.3245C94.2941 27.3016 94.2616 26.6235 94.2277 25.8833H81.1203V27.9503H78.749C78.5667 27.3363 78.5306 24.4888 78.7109 23.2899C79.1561 23.2752 79.6297 23.1984 80.0834 23.2588C80.9076 23.3684 81.3846 22.9938 81.8334 22.3267C83.3333 20.0987 84.4288 17.6807 85.1758 15.0983C85.5116 13.9341 85.7526 12.7406 86.0247 11.5562C86.0763 11.3278 86.0692 11.0866 86.094 10.7849C85.4791 10.7502 84.9214 10.7174 84.2782 10.6808C83.9623 9.86567 83.64 9.03585 83.3078 8.17509H95.3161L95.314 8.17686ZM92.7978 10.8727H88.6603C88.3267 13.1006 87.8369 15.2298 87.0199 17.2531C86.2141 19.2525 85.2918 21.2026 84.4196 23.1728C85.8508 23.3538 92.1186 23.2825 92.7964 23.0577V10.8727H92.7978Z" fill="currentColor"/>
+<path d="M141.401 19.6839C142.886 17.35 145.052 15.7892 147.002 14.0127C148.361 12.7754 149.713 11.5344 150.761 9.99919C151.109 9.48926 151.359 8.90807 151.716 8.24826H153.753C153.704 14.104 153.658 19.8996 153.611 25.7481H151.205V13.2305C150.975 13.5083 150.859 13.6582 150.734 13.7971C149.768 14.8699 148.846 15.9902 147.823 17.0009C146.688 18.1195 145.417 19.0936 144.282 20.2121C143.365 21.115 142.556 22.1348 141.71 23.1126C141.258 23.6372 141.059 24.2567 141.117 24.9641C141.136 25.1998 141.088 25.4411 141.066 25.739H138.813V8.39814C139.49 8.13861 140.24 8.1112 141.31 8.30677C141.31 9.24984 141.31 10.213 141.31 11.1762C141.308 12.1192 141.303 13.0641 141.299 14.0072C141.296 14.9814 141.283 15.9555 141.293 16.9297C141.305 17.8416 141.233 18.761 141.401 19.6821V19.6839Z" fill="currentColor"/>
+<path d="M68.7938 7.54092C73.0134 7.5939 76.6916 10.4578 77.7051 14.5244C79.0473 19.9124 75.5176 24.7867 70.4577 25.6421C65.9325 26.4079 61.7915 24.0356 60.2527 19.8338C58.1134 13.9907 61.7522 8.81294 66.9387 7.77665C67.5481 7.65425 68.1754 7.6177 68.7938 7.54276V7.54092ZM62.0971 16.1437C62.0882 18.845 62.9836 20.5776 64.71 21.8588C66.331 23.0614 68.1396 23.4599 70.1163 23.1235C73.9733 22.4674 76.4498 18.3424 75.1472 14.6048C74.2164 11.9364 72.2254 10.5017 69.5265 10.2038C64.9156 9.6939 62.0346 13.1409 62.0971 16.1437Z" fill="currentColor"/>
+<path d="M121.416 8.17147V15.3505C122.614 14.9265 123.761 14.9759 124.912 15.1129C126.065 15.2518 127.214 15.4017 128.367 15.5296C129.352 15.6393 130.316 15.5516 131.353 15.1185V8.28481C132.22 8.10383 132.972 8.16418 133.778 8.219V25.6037C132.935 25.8139 132.157 25.7372 131.314 25.6641V17.8161C131.049 17.8599 130.856 17.8782 130.668 17.922C129.395 18.22 128.122 18.0555 126.851 17.9147C125.847 17.8033 124.844 17.6406 123.836 17.5803C123.252 17.5456 122.645 17.615 122.07 17.7356C121.382 17.88 121.364 17.9458 121.357 18.6604C121.336 20.669 121.325 22.6776 121.311 24.6863C121.309 24.986 121.311 25.2857 121.311 25.6549H118.832C118.828 19.8704 118.945 14.0822 118.95 8.17147C119.422 8.17147 119.799 8.17147 120.176 8.17147C120.553 8.17147 120.937 8.17147 121.416 8.17147Z" fill="currentColor"/>
+<path d="M115.602 25.7975C114.73 25.7975 113.971 25.7939 113.209 25.7975C112.864 25.7993 112.777 25.5416 112.668 25.2876C112.384 24.6205 112.095 23.9571 111.828 23.3411C111.719 23.279 111.669 23.226 111.617 23.226C109.301 23.2388 106.983 23.226 104.668 23.2955C104.063 23.3137 103.453 23.5604 102.863 23.7615C102.132 24.0101 101.534 24.4542 101.274 25.242C101.126 25.6915 100.837 25.8323 100.392 25.8103C99.7717 25.7811 99.1476 25.803 98.3956 25.803C98.5257 25.4704 98.6062 25.2273 98.7172 24.9989C100.919 20.3821 103.108 15.7581 105.344 11.1579C105.682 10.4634 105.75 9.87495 105.374 9.20784C105.217 8.93003 105.137 8.60653 104.983 8.19896C105.854 8.19896 106.613 8.18982 107.37 8.20264C107.794 8.20994 107.859 8.60108 107.991 8.88979C108.91 10.9003 109.821 12.9143 110.733 14.9266C112.244 18.2639 113.756 21.5994 115.265 24.9385C115.372 25.1761 115.458 25.4247 115.604 25.8012L115.602 25.7975ZM110.638 20.5686C109.412 18.1195 108.259 15.8148 107.078 13.4535C106.361 14.4989 103.589 20.6307 103.53 21.2777C105.778 20.2488 108.159 20.6947 110.639 20.5686H110.638Z" fill="currentColor"/>
+<path d="M165.111 18.0317C163.744 18.1377 162.508 18.2346 161.155 18.3387C161.127 20.7933 161.1 23.2661 161.071 25.7737H158.704V8.27744H161.149V15.6758C162.525 15.7105 163.823 15.7946 165.056 15.2463C165.335 15.1221 165.589 14.8571 165.766 14.5957C166.924 12.8978 168.093 11.2072 169.183 9.46362C169.685 8.6576 170.303 8.24089 171.22 8.25187C171.69 8.2574 172.162 8.25187 172.702 8.25187V10.615C172.677 10.637 172.63 10.7046 172.589 10.7028C171.58 10.6425 170.962 11.1762 170.425 12.0077C169.394 13.6051 168.275 15.1422 167.167 16.7414C167.569 17.3811 167.948 17.9933 168.334 18.6019C168.854 19.417 169.397 20.2194 169.901 21.0455C170.718 22.3852 171.626 23.5677 173.42 23.4142V25.8852C171.81 26.0643 170.344 25.9071 169.235 24.5912C168.829 24.1105 168.467 23.5823 168.136 23.0431C167.106 21.369 166.102 19.6803 165.111 18.0335V18.0317Z" fill="currentColor"/>
+<path d="M175.49 25.8029C175.99 24.7392 176.395 23.8655 176.809 22.9974C178.739 18.951 180.666 14.9027 182.616 10.8672C182.85 10.3829 182.884 9.97347 182.633 9.49832C182.44 9.12907 182.317 8.72334 182.112 8.20611C182.997 8.12203 183.785 8.14583 184.562 8.22439C184.752 8.2445 184.968 8.54611 185.071 8.76725C185.702 10.1105 186.304 11.4685 186.919 12.8191C188.724 16.7907 190.53 20.7622 192.333 24.7355C192.467 25.0316 192.579 25.3386 192.738 25.7334C191.87 25.8559 191.076 25.8139 190.29 25.7699C190.124 25.7608 189.92 25.4977 189.825 25.3039C189.571 24.7885 189.354 24.253 189.15 23.7139C189.016 23.363 188.824 23.1655 188.431 23.1728C186.231 23.2131 184.029 23.2003 181.831 23.2953C181.166 23.3246 180.5 23.5951 179.86 23.8271C179.197 24.0684 178.657 24.4979 178.428 25.229C178.291 25.6694 178.012 25.8358 177.554 25.8102C176.937 25.7755 176.318 25.801 175.49 25.801V25.8029ZM180.537 21.1606C182.898 20.2267 185.304 20.7146 187.789 20.5593C186.528 18.1267 185.449 15.7654 184.131 13.3638C182.88 16.0761 181.71 18.6183 180.537 21.1606Z" fill="currentColor"/>
+<path d="M45.839 25.7464H43.4692V8.20625C43.8356 8.20625 44.1233 8.20257 44.4093 8.20625C47.0293 8.23912 49.6511 8.25194 52.2694 8.31775C52.9146 8.33418 53.5776 8.44751 54.1906 8.65038C55.6562 9.13474 56.589 10.1783 56.9841 11.7117C57.2307 12.6731 57.2468 13.6454 57.0376 14.6068C56.5926 16.6537 55.0842 18.0299 53.0307 18.1743C51.7261 18.2676 50.4107 18.1707 49.1025 18.2255C48.3357 18.2566 47.5583 18.3534 46.8113 18.5289C45.9033 18.7446 45.9033 18.7994 45.8962 19.779C45.8837 21.4531 45.8855 23.1291 45.8765 24.8033C45.8765 25.1011 45.8515 25.3972 45.8372 25.7445L45.839 25.7464ZM45.9677 16.1566C46.6146 16.0049 47.1526 15.813 47.7013 15.7636C48.645 15.6814 49.5957 15.6814 50.5447 15.6613C51.315 15.6448 52.0907 15.6887 52.8573 15.6302C53.7474 15.5626 54.4015 15.0582 54.5695 14.1589C54.9287 12.2399 54.4945 10.9185 52.2212 10.8563C52.1318 10.8546 52.0424 10.8546 51.9531 10.8546C50.2605 10.8417 48.5681 10.8271 46.8756 10.8198C46.5896 10.8198 46.3019 10.849 45.9677 10.8655V16.1584V16.1566Z" fill="currentColor"/>
+<path d="M5.88059 11.0902C7.28 11.0902 8.68113 11.1085 10.0787 11.0811C10.6256 11.0701 11.0331 11.2199 11.4084 11.6513C12.3986 12.7881 13.4298 13.8865 14.4431 15.0032C14.5843 15.1585 14.7398 15.314 14.8363 15.4967C15.0597 15.9244 14.8488 16.3721 14.3788 16.4708C14.1786 16.5129 13.9642 16.4946 13.755 16.4946C11.0742 16.4946 8.39517 16.4855 5.71438 16.5037C5.20502 16.5074 4.8029 16.3831 4.43831 16.0048C3.28735 14.8132 2.11316 13.6434 0.951476 12.4646C0.694116 12.2032 0.434972 11.9419 0.610118 11.5142C0.783479 11.092 1.13556 11.0829 1.50551 11.0829C2.96566 11.0866 4.42402 11.0847 5.88417 11.0847C5.88417 11.0866 5.88417 11.0884 5.88417 11.092L5.88059 11.0902Z" fill="currentColor"/>
+<path d="M28.3476 11.0812C29.7165 11.0812 31.0874 11.0812 32.4563 11.0812C32.694 11.0812 32.9407 11.0629 33.1677 11.1159C33.6305 11.2256 33.8182 11.6935 33.5716 12.112C33.4661 12.2911 33.3071 12.4391 33.1587 12.589C32.0381 13.7258 30.9051 14.8499 29.797 15.9994C29.4592 16.3485 29.1072 16.5075 28.6192 16.5057C25.8491 16.4856 23.0807 16.5002 20.3105 16.4911C20.0799 16.4911 19.8208 16.4709 19.626 16.365C19.2024 16.1347 19.1953 15.6906 19.6117 15.2154C20.2873 14.444 20.9789 13.6874 21.6759 12.9363C22.2282 12.3423 22.7036 11.5491 23.3863 11.2402C24.0654 10.9331 24.959 11.1086 25.7579 11.094C26.6211 11.0793 27.4844 11.0903 28.3493 11.0903C28.3493 11.0867 28.3493 11.083 28.3493 11.0812H28.3476Z" fill="currentColor"/>
+<path d="M16.6825 9.53126C16.6825 10.9313 16.6825 12.3312 16.6825 13.7313C16.6825 14.1004 16.6932 14.4879 16.2946 14.6725C15.8657 14.8717 15.5637 14.6158 15.2706 14.3344C14.1411 13.2524 13.0151 12.1686 11.8713 11.1049C11.5389 10.796 11.3852 10.4634 11.387 9.99366C11.4013 7.01093 11.3905 4.03001 11.3905 1.04726C11.3905 0.681731 11.362 0.29244 11.7927 0.126123C12.1966 -0.029229 12.4682 0.195573 12.731 0.469723C13.8998 1.68329 15.0668 2.90051 16.25 4.09946C16.5716 4.42661 16.6932 4.78483 16.6896 5.23992C16.6736 6.66916 16.6842 8.10022 16.6842 9.52942H16.6861L16.6825 9.53126Z" fill="currentColor"/>
+<path d="M16.6805 24.5492C16.6805 25.9492 16.6697 27.3492 16.6859 28.7473C16.6912 29.2024 16.5715 29.5588 16.248 29.8878C15.0863 31.0648 13.9443 32.2656 12.7933 33.4535C12.6682 33.5833 12.5449 33.7277 12.393 33.8136C11.9462 34.0658 11.4761 33.8209 11.3993 33.3092C11.3779 33.1593 11.3868 33.0058 11.3868 32.8541C11.3868 29.9335 11.4011 27.0129 11.3832 24.0923C11.3796 23.5568 11.5512 23.1766 11.9319 22.8238C13.0364 21.8041 14.1158 20.7586 15.2078 19.726C15.3598 19.5816 15.5134 19.4263 15.6957 19.3312C16.1229 19.1101 16.5465 19.3221 16.6466 19.8064C16.6948 20.0403 16.6805 20.2907 16.6805 20.5338C16.6841 21.8735 16.6805 23.2113 16.6805 24.5492Z" fill="currentColor"/>
+<path d="M5.78226 22.8311C4.38287 22.8311 2.98349 22.8366 1.58411 22.8257C1.32139 22.8238 1.03365 22.8056 0.8031 22.6941C0.370596 22.4838 0.392042 21.9447 0.85314 21.4768C1.67883 20.6416 2.52061 19.8246 3.35702 19.0003C3.42136 18.9364 3.5 18.8834 3.55004 18.8103C4.39717 17.5894 5.55707 17.328 6.97075 17.3975C9.19942 17.509 11.437 17.4268 13.6692 17.4268C13.9069 17.4268 14.1517 17.4103 14.3823 17.4578C14.8416 17.551 15.0525 18.0097 14.8452 18.4374C14.7809 18.5709 14.67 18.6824 14.5699 18.792C13.4654 19.9855 12.3502 21.1716 11.2547 22.3742C10.9241 22.7379 10.5541 22.8841 10.0715 22.8768C8.64176 22.8549 7.212 22.8695 5.78404 22.8695V22.8293L5.78226 22.8311Z" fill="currentColor"/>
+<path d="M28.3708 22.8731C26.9715 22.8731 25.5721 22.8586 24.1726 22.8804C23.6884 22.8878 23.3184 22.7379 22.9896 22.376C21.9137 21.1954 20.8199 20.0329 19.7332 18.8614C19.6314 18.7518 19.5206 18.644 19.4437 18.516C19.1417 18.0189 19.3615 17.5419 19.937 17.4468C20.1122 17.4176 20.2927 17.4285 20.4714 17.4285C23.1218 17.4285 25.7722 17.4432 28.4226 17.4176C29.0339 17.4121 29.495 17.5912 29.9257 18.0353C31.0177 19.1575 32.1454 20.2432 33.2588 21.3452C33.3875 21.4714 33.534 21.5901 33.627 21.74C33.9004 22.1805 33.6967 22.674 33.1909 22.7855C32.9907 22.8293 32.7763 22.8256 32.569 22.8256C31.1696 22.8293 29.7702 22.8256 28.3708 22.8256C28.3708 22.8403 28.3708 22.8549 28.3708 22.8713V22.8731Z" fill="currentColor"/>
+<path d="M22.8465 28.5992C22.8465 29.9993 22.8465 31.3992 22.8465 32.7992C22.8465 32.982 22.8572 33.1666 22.834 33.3457C22.7482 33.9799 22.2406 34.1956 21.7331 33.8099C21.5686 33.6838 21.4346 33.5138 21.2899 33.3621C20.2354 32.2472 19.1935 31.1178 18.1211 30.0212C17.7583 29.6501 17.5886 29.2608 17.5921 28.7327C17.6082 25.9327 17.6011 23.1345 17.6011 20.3346C17.6011 20.1828 17.5939 20.0275 17.6154 19.8794C17.6976 19.3056 18.1694 19.0698 18.6573 19.3714C18.8324 19.4792 18.9736 19.6456 19.1255 19.7918C20.1604 20.7988 21.1754 21.8278 22.2353 22.8056C22.6928 23.2277 22.8983 23.6773 22.8823 24.3097C22.8483 25.7389 22.8715 27.17 22.8715 28.5992H22.8483H22.8465Z" fill="currentColor"/>
+<path d="M22.8716 5.46829C22.8716 6.92859 22.8591 8.38886 22.8787 9.84916C22.8859 10.3445 22.7304 10.7155 22.3765 11.0518C21.2649 12.1063 20.1729 13.1847 19.0702 14.2502C18.92 14.3964 18.7717 14.5572 18.5912 14.6541C18.1301 14.9027 17.6923 14.6633 17.6172 14.1332C17.5868 13.9249 17.5993 13.7074 17.5993 13.4954C17.5993 10.8179 17.6154 8.14031 17.585 5.46281C17.5778 4.8012 17.7637 4.31321 18.2266 3.85081C19.2685 2.80904 20.264 1.71975 21.2791 0.648745C21.3828 0.539085 21.4865 0.429426 21.5883 0.319766C21.8296 0.0602379 22.0941 -0.0951133 22.4605 0.0620656C22.7965 0.208279 22.843 0.495222 22.8447 0.813237C22.8483 1.78738 22.8555 2.75969 22.8591 3.73384C22.8608 4.31138 22.8591 4.89075 22.8591 5.46829C22.8626 5.46829 22.868 5.46829 22.8716 5.46829Z" fill="currentColor"/>
+<path d="M8.3271 6.07701C8.3271 6.56318 8.34498 7.04933 8.32173 7.53369C8.29134 8.20625 8.04827 8.45665 7.38524 8.47124C6.43625 8.49136 5.48545 8.49136 4.53466 8.47124C3.83765 8.45665 3.59102 8.20073 3.57314 7.45875C3.5517 6.51748 3.54991 5.57623 3.57314 4.63499C3.5928 3.89844 3.8305 3.66267 4.55968 3.6444C5.48009 3.62064 6.4005 3.62064 7.32092 3.6444C8.07867 3.66267 8.30385 3.91854 8.32357 4.70992C8.33608 5.16501 8.32533 5.6201 8.32533 6.07701H8.3271Z" fill="currentColor"/>
+<path d="M5.99507 25.8304C6.47046 25.8304 6.94586 25.8122 7.41945 25.8359C8.04856 25.8651 8.3006 26.0918 8.31841 26.7132C8.34703 27.744 8.34703 28.7766 8.31841 29.8074C8.30236 30.3722 8.04142 30.6244 7.46949 30.639C6.46153 30.6664 5.45175 30.6664 4.44377 30.639C3.86472 30.6244 3.60915 30.3886 3.58949 29.8111C3.55195 28.7803 3.55374 27.7477 3.58591 26.7168C3.60557 26.09 3.86471 25.8633 4.48309 25.8341C4.98708 25.8103 5.49107 25.8286 5.99685 25.8304H5.99507Z" fill="currentColor"/>
+<path d="M30.3493 6.11528C30.3493 6.59961 30.3689 7.08574 30.3439 7.5701C30.3117 8.2098 30.0865 8.45651 29.4736 8.47117C28.4959 8.4949 27.5165 8.49306 26.539 8.47117C25.9009 8.45651 25.6632 8.23537 25.6453 7.6012C25.6168 6.5722 25.6203 5.53957 25.6453 4.50877C25.6614 3.91295 25.883 3.67169 26.4621 3.65159C27.4683 3.6187 28.478 3.61687 29.4842 3.65159C30.1116 3.67352 30.3135 3.91478 30.3421 4.56725C30.3654 5.08082 30.3475 5.59806 30.3475 6.11345L30.3493 6.11528Z" fill="currentColor"/>
+<path d="M30.3475 28.2921C30.3475 28.7801 30.3671 29.2681 30.3421 29.7524C30.3117 30.3738 30.1205 30.6132 29.5468 30.6315C28.5067 30.6645 27.463 30.6626 26.421 30.6315C25.8795 30.6151 25.6632 30.3867 25.6471 29.8292C25.6185 28.7636 25.6185 27.6982 25.6489 26.6326C25.665 26.0807 25.8866 25.8577 26.4317 25.843C27.4736 25.8138 28.5156 25.812 29.5575 25.843C30.0866 25.8595 30.301 26.1007 30.3331 26.6472C30.3654 27.1937 30.3404 27.742 30.3404 28.2903C30.3404 28.2903 30.3439 28.2903 30.3457 28.2903L30.3475 28.2921Z" fill="currentColor"/>
+<path d="M17.0898 18.5562C15.6421 18.5471 15.5939 18.7627 15.5886 17.01C15.5832 15.2006 15.6761 15.4437 17.1595 15.44C18.5463 15.4364 18.675 15.239 18.6714 16.9899C18.6697 18.7883 18.5678 18.5471 17.0898 18.5562Z" fill="currentColor"/>
+</g>
+
+</svg></a>
+  <div class="contacts">
+    <div class="soc"><a href="#" aria-label="Telegram"><svg viewBox="0 0 20 20"><path d="M17.2501 3L2.41679 8.75C1.41679 9.16667 1.41679 9.75 2.25012 10L6.08345 11.1667L7.58345 15.6667C7.75012 16.1667 7.91679 16.3333 8.33345 16.3333C8.66679 16.3333 8.83345 16.1667 9.08345 16L10.9168 14.25L14.7501 17.0833C15.4168 17.5 15.9168 17.25 16.0835 16.4167L18.5835 4.5C18.8335 3.41667 18.1668 3 17.2501 3ZM14.5835 5.91667L7.91679 11.9167L7.66679 14.6667L6.50012 11L14.1668 6.16667C14.5001 5.91667 14.8335 6.08333 14.5835 6.33333V5.91667Z" fill="#6E2C0C"/></svg></a><a href="#" aria-label="ВКонтакте"><svg viewBox="0 0 20 20"><path d="M10.7502 14.668C6.0835 14.668 3.41683 11.5013 3.3335 6.16797H5.66683C5.75016 10.0846 7.41683 11.7513 8.8335 12.0846V6.16797H11.0002V9.5013C12.3335 9.33464 13.7502 7.83464 14.2502 6.16797H16.4168C16.2364 7.04477 15.8768 7.87485 15.3605 8.60618C14.8443 9.33751 14.1826 9.95433 13.4168 10.418C14.2692 10.8363 15.0224 11.4318 15.6261 12.1648C16.2297 12.8977 16.6697 13.7512 16.9168 14.668H14.5002C14.2767 13.879 13.8254 13.1735 13.2028 12.6399C12.5802 12.1062 11.814 11.7681 11.0002 11.668V14.668H10.7502Z" fill="#6E2C0C"/></svg></a><a href="#" aria-label="YouTube"><svg viewBox="0 0 20 20"><path fill-rule="evenodd" clip-rule="evenodd" d="M17.9998 6.0013C17.9071 5.63985 17.7189 5.30996 17.455 5.04609C17.1912 4.78222 16.8613 4.59407 16.4998 4.5013C15.1665 4.16797 9.99984 4.16797 9.99984 4.16797C9.99984 4.16797 4.83317 4.16797 3.49984 4.5013C3.13839 4.59407 2.80849 4.78222 2.54463 5.04609C2.28076 5.30996 2.09261 5.63985 1.99984 6.0013C1.6665 7.33464 1.6665 10.0013 1.6665 10.0013C1.6665 10.0013 1.6665 12.668 1.99984 14.0013C2.09261 14.3628 2.28076 14.6926 2.54463 14.9565C2.80849 15.2204 3.13839 15.4085 3.49984 15.5013C4.83317 15.8346 9.99984 15.8346 9.99984 15.8346C9.99984 15.8346 15.1665 15.8346 16.4998 15.5013C16.8613 15.4085 17.1912 15.2204 17.455 14.9565C17.7189 14.6926 17.9071 14.3628 17.9998 14.0013C18.3332 12.668 18.3332 10.0013 18.3332 10.0013C18.3332 10.0013 18.3332 7.33464 17.9998 6.0013ZM8.33317 12.5013V7.5013L12.6665 10.0013L8.33317 12.5013Z" fill="#6E2C0C"/></svg></a></div>
+    <a class="phone" href="tel:88002013205">8 (800) 201-32-05</a>
+    <a class="mail" href="mailto:manager_plys@mail.ru">manager_plys@mail.ru</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="hero">
+    <div class="stick" id="stick">
+      <div class="stage" id="stage"><div class="sun" id="sun" aria-hidden="true"></div><div class="scene"><img class="lbl" src="img/label-limonad.webp" alt="" style="left:544.41px;top:512.95px;width:111.35px;height:149.29px"><img class="lbl" src="img/label-kvas.webp" alt="" style="left:662.35px;top:412.32px;width:141.87px;height:193.00px"><img class="lbl" src="img/label-mozhnozhe.webp" alt="" style="left:807.52px;top:462.63px;width:108.87px;height:235.07px"></div></div>
+      <div class="haze" id="haze" aria-hidden="true"></div>
+      <div class="veil" id="veil" aria-hidden="true"></div>
+      <div class="stage" id="rock" aria-hidden="true"><div class="scene rockcut"></div></div>
+      <canvas id="birds" aria-hidden="true"></canvas>
+
+      <h1 class="title" id="title"><span class="ln"><span>Натуральный</span></span><br><span class="ln"><span>квас и&nbsp;лимонады</span></span><br><span class="ln"><span>из&nbsp;Мурома</span></span></h1>
+
+      <canvas id="grassBack" aria-hidden="true"></canvas>
+      <div class="prod" id="prod">
+        <div class="sh far" style="left:447px;top:688px;width:166px;height:52px"></div>
+        <div class="sh cast" style="left:471px;top:690px;width:120px;height:32px"></div>
+        <div class="sh ao" style="left:489px;top:699px;width:82px;height:8px"></div>
+        <div class="p" style="left:478px;top:273px;width:104px;--m:url(img/limonad.png);filter:brightness(.95) saturate(.93)"><img src="img/limonad.png" alt="Лимонад «Апельсин», стекло 0,33 л"></div>
+        <div class="sh far" style="left:578px;top:700px;width:285px;height:52px"></div>
+        <div class="sh cast" style="left:618px;top:702px;width:204px;height:32px"></div>
+        <div class="sh ao" style="left:651px;top:711px;width:138px;height:8px"></div>
+        <div class="p" style="left:642px;top:177px;width:156px;--m:url(img/kvas.png)"><img src="img/kvas.png" alt="Квас «Живой домашний», ПЭТ 1 л"></div>
+        <div class="sh far" style="left:803px;top:710px;width:224px;height:52px"></div>
+        <div class="sh cast" style="left:835px;top:712px;width:160px;height:32px"></div>
+        <div class="sh ao" style="left:861px;top:721px;width:109px;height:8px"></div>
+        <div class="p" style="left:859px;top:436px;width:112px;--m:url(img/mozhnozhe.png)"><img src="img/mozhnozhe.png" alt="МожноЖе «Вишня-миндаль», банка 0,33 л"></div>
+        <div class="badge" style="left:356px;top:118px;--r:5deg;width:226px"><div class="bd"><span class="icw"><svg class="ic ic-truck" viewBox="0 0 34 26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M2 4h18v15H2z"/><path d="M20 9h7l5 5v5H20"/><circle cx="8" cy="20.5" r="3" fill="#8E1B3A"/><circle cx="26" cy="20.5" r="3" fill="#8E1B3A"/></svg></span><b>0&nbsp;₽</b><small>Бесплатная доставка<br>до&nbsp;вашего склада</small></div></div>
+        <div class="badge" style="left:644px;top:1px;--r:-6deg"><div class="bd"><span class="icw"><svg class="ic ic-shop" viewBox="0 0 32 30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 13v14h24V13"/><path class="awn" d="M2.5 6.5 5 2h22l2.5 4.5v2.2a3.7 3.7 0 0 1-6.75 2.1 3.7 3.7 0 0 1-6.75 0 3.7 3.7 0 0 1-6.75 0A3.7 3.7 0 0 1 2.5 8.7z"/><path d="M9.25 2v8.8M16 2v8.8M22.75 2v8.8"/><path d="M13 27v-7h6v7"/></svg></span><b>15&nbsp;000</b><small>магазинов<br>уже выбрали нас</small></div></div>
+        <div class="badge" style="left:924px;top:221px;--r:-4deg"><div class="bd"><span class="icw"><svg class="ic ic-cal" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="5" width="24" height="22" rx="5"/><path d="M3 12h24M10 2v6M20 2v6"/><path class="chk" d="M10 19l3 3 6-6" pathLength="1"/></svg></span><b>21&nbsp;день</b><small>отсрочка оплаты<br>за&nbsp;поставку</small></div></div>
+      </div>
+
+      <canvas id="grass" aria-hidden="true"></canvas>
+      <canvas id="grassNear" aria-hidden="true"></canvas>
+
+      <div class="fadeout" id="fadeout" aria-hidden="true"></div>
+
+      <div class="ui" id="ui">
+        <a class="cta" href="#price">Запросить прайс-лист</a>
+      </div>
+    </div>
+  </section>
+  <div class="band" aria-hidden="true">
+    <svg viewBox="0 0 1440 440" id="bandSvg">
+      <defs><symbol id="mark" viewBox="0 0 34 34"><path d="M5.88059 11.0902C7.28 11.0902 8.68113 11.1085 10.0787 11.0811C10.6256 11.0701 11.0331 11.2199 11.4084 11.6513C12.3986 12.7881 13.4298 13.8865 14.4431 15.0032C14.5843 15.1585 14.7398 15.314 14.8363 15.4967C15.0597 15.9244 14.8488 16.3721 14.3788 16.4708C14.1786 16.5129 13.9642 16.4946 13.755 16.4946C11.0742 16.4946 8.39517 16.4855 5.71438 16.5037C5.20502 16.5074 4.8029 16.3831 4.43831 16.0048C3.28735 14.8132 2.11316 13.6434 0.951476 12.4646C0.694116 12.2032 0.434972 11.9419 0.610118 11.5142C0.783479 11.092 1.13556 11.0829 1.50551 11.0829C2.96566 11.0866 4.42402 11.0847 5.88417 11.0847C5.88417 11.0866 5.88417 11.0884 5.88417 11.092L5.88059 11.0902Z"/><path d="M28.3476 11.0812C29.7165 11.0812 31.0874 11.0812 32.4563 11.0812C32.694 11.0812 32.9407 11.0629 33.1677 11.1159C33.6305 11.2256 33.8182 11.6935 33.5716 12.112C33.4661 12.2911 33.3071 12.4391 33.1587 12.589C32.0381 13.7258 30.9051 14.8499 29.797 15.9994C29.4592 16.3485 29.1072 16.5075 28.6192 16.5057C25.8491 16.4856 23.0807 16.5002 20.3105 16.4911C20.0799 16.4911 19.8208 16.4709 19.626 16.365C19.2024 16.1347 19.1953 15.6906 19.6117 15.2154C20.2873 14.444 20.9789 13.6874 21.6759 12.9363C22.2282 12.3423 22.7036 11.5491 23.3863 11.2402C24.0654 10.9331 24.959 11.1086 25.7579 11.094C26.6211 11.0793 27.4844 11.0903 28.3493 11.0903C28.3493 11.0867 28.3493 11.083 28.3493 11.0812H28.3476Z"/><path d="M16.6825 9.53126C16.6825 10.9313 16.6825 12.3312 16.6825 13.7313C16.6825 14.1004 16.6932 14.4879 16.2946 14.6725C15.8657 14.8717 15.5637 14.6158 15.2706 14.3344C14.1411 13.2524 13.0151 12.1686 11.8713 11.1049C11.5389 10.796 11.3852 10.4634 11.387 9.99366C11.4013 7.01093 11.3905 4.03001 11.3905 1.04726C11.3905 0.681731 11.362 0.29244 11.7927 0.126123C12.1966 -0.029229 12.4682 0.195573 12.731 0.469723C13.8998 1.68329 15.0668 2.90051 16.25 4.09946C16.5716 4.42661 16.6932 4.78483 16.6896 5.23992C16.6736 6.66916 16.6842 8.10022 16.6842 9.52942H16.6861L16.6825 9.53126Z"/><path d="M16.6805 24.5492C16.6805 25.9492 16.6697 27.3492 16.6859 28.7473C16.6912 29.2024 16.5715 29.5588 16.248 29.8878C15.0863 31.0648 13.9443 32.2656 12.7933 33.4535C12.6682 33.5833 12.5449 33.7277 12.393 33.8136C11.9462 34.0658 11.4761 33.8209 11.3993 33.3092C11.3779 33.1593 11.3868 33.0058 11.3868 32.8541C11.3868 29.9335 11.4011 27.0129 11.3832 24.0923C11.3796 23.5568 11.5512 23.1766 11.9319 22.8238C13.0364 21.8041 14.1158 20.7586 15.2078 19.726C15.3598 19.5816 15.5134 19.4263 15.6957 19.3312C16.1229 19.1101 16.5465 19.3221 16.6466 19.8064C16.6948 20.0403 16.6805 20.2907 16.6805 20.5338C16.6841 21.8735 16.6805 23.2113 16.6805 24.5492Z"/><path d="M5.78226 22.8311C4.38287 22.8311 2.98349 22.8366 1.58411 22.8257C1.32139 22.8238 1.03365 22.8056 0.8031 22.6941C0.370596 22.4838 0.392042 21.9447 0.85314 21.4768C1.67883 20.6416 2.52061 19.8246 3.35702 19.0003C3.42136 18.9364 3.5 18.8834 3.55004 18.8103C4.39717 17.5894 5.55707 17.328 6.97075 17.3975C9.19942 17.509 11.437 17.4268 13.6692 17.4268C13.9069 17.4268 14.1517 17.4103 14.3823 17.4578C14.8416 17.551 15.0525 18.0097 14.8452 18.4374C14.7809 18.5709 14.67 18.6824 14.5699 18.792C13.4654 19.9855 12.3502 21.1716 11.2547 22.3742C10.9241 22.7379 10.5541 22.8841 10.0715 22.8768C8.64176 22.8549 7.212 22.8695 5.78404 22.8695V22.8293L5.78226 22.8311Z"/><path d="M28.3708 22.8731C26.9715 22.8731 25.5721 22.8586 24.1726 22.8804C23.6884 22.8878 23.3184 22.7379 22.9896 22.376C21.9137 21.1954 20.8199 20.0329 19.7332 18.8614C19.6314 18.7518 19.5206 18.644 19.4437 18.516C19.1417 18.0189 19.3615 17.5419 19.937 17.4468C20.1122 17.4176 20.2927 17.4285 20.4714 17.4285C23.1218 17.4285 25.7722 17.4432 28.4226 17.4176C29.0339 17.4121 29.495 17.5912 29.9257 18.0353C31.0177 19.1575 32.1454 20.2432 33.2588 21.3452C33.3875 21.4714 33.534 21.5901 33.627 21.74C33.9004 22.1805 33.6967 22.674 33.1909 22.7855C32.9907 22.8293 32.7763 22.8256 32.569 22.8256C31.1696 22.8293 29.7702 22.8256 28.3708 22.8256C28.3708 22.8403 28.3708 22.8549 28.3708 22.8713V22.8731Z"/><path d="M22.8465 28.5992C22.8465 29.9993 22.8465 31.3992 22.8465 32.7992C22.8465 32.982 22.8572 33.1666 22.834 33.3457C22.7482 33.9799 22.2406 34.1956 21.7331 33.8099C21.5686 33.6838 21.4346 33.5138 21.2899 33.3621C20.2354 32.2472 19.1935 31.1178 18.1211 30.0212C17.7583 29.6501 17.5886 29.2608 17.5921 28.7327C17.6082 25.9327 17.6011 23.1345 17.6011 20.3346C17.6011 20.1828 17.5939 20.0275 17.6154 19.8794C17.6976 19.3056 18.1694 19.0698 18.6573 19.3714C18.8324 19.4792 18.9736 19.6456 19.1255 19.7918C20.1604 20.7988 21.1754 21.8278 22.2353 22.8056C22.6928 23.2277 22.8983 23.6773 22.8823 24.3097C22.8483 25.7389 22.8715 27.17 22.8715 28.5992H22.8483H22.8465Z"/><path d="M22.8716 5.46829C22.8716 6.92859 22.8591 8.38886 22.8787 9.84916C22.8859 10.3445 22.7304 10.7155 22.3765 11.0518C21.2649 12.1063 20.1729 13.1847 19.0702 14.2502C18.92 14.3964 18.7717 14.5572 18.5912 14.6541C18.1301 14.9027 17.6923 14.6633 17.6172 14.1332C17.5868 13.9249 17.5993 13.7074 17.5993 13.4954C17.5993 10.8179 17.6154 8.14031 17.585 5.46281C17.5778 4.8012 17.7637 4.31321 18.2266 3.85081C19.2685 2.80904 20.264 1.71975 21.2791 0.648745C21.3828 0.539085 21.4865 0.429426 21.5883 0.319766C21.8296 0.0602379 22.0941 -0.0951133 22.4605 0.0620656C22.7965 0.208279 22.843 0.495222 22.8447 0.813237C22.8483 1.78738 22.8555 2.75969 22.8591 3.73384C22.8608 4.31138 22.8591 4.89075 22.8591 5.46829C22.8626 5.46829 22.868 5.46829 22.8716 5.46829Z"/><path d="M8.3271 6.07701C8.3271 6.56318 8.34498 7.04933 8.32173 7.53369C8.29134 8.20625 8.04827 8.45665 7.38524 8.47124C6.43625 8.49136 5.48545 8.49136 4.53466 8.47124C3.83765 8.45665 3.59102 8.20073 3.57314 7.45875C3.5517 6.51748 3.54991 5.57623 3.57314 4.63499C3.5928 3.89844 3.8305 3.66267 4.55968 3.6444C5.48009 3.62064 6.4005 3.62064 7.32092 3.6444C8.07867 3.66267 8.30385 3.91854 8.32357 4.70992C8.33608 5.16501 8.32533 5.6201 8.32533 6.07701H8.3271Z"/><path d="M5.99507 25.8304C6.47046 25.8304 6.94586 25.8122 7.41945 25.8359C8.04856 25.8651 8.3006 26.0918 8.31841 26.7132C8.34703 27.744 8.34703 28.7766 8.31841 29.8074C8.30236 30.3722 8.04142 30.6244 7.46949 30.639C6.46153 30.6664 5.45175 30.6664 4.44377 30.639C3.86472 30.6244 3.60915 30.3886 3.58949 29.8111C3.55195 28.7803 3.55374 27.7477 3.58591 26.7168C3.60557 26.09 3.86471 25.8633 4.48309 25.8341C4.98708 25.8103 5.49107 25.8286 5.99685 25.8304H5.99507Z"/><path d="M30.3493 6.11528C30.3493 6.59961 30.3689 7.08574 30.3439 7.5701C30.3117 8.2098 30.0865 8.45651 29.4736 8.47117C28.4959 8.4949 27.5165 8.49306 26.539 8.47117C25.9009 8.45651 25.6632 8.23537 25.6453 7.6012C25.6168 6.5722 25.6203 5.53957 25.6453 4.50877C25.6614 3.91295 25.883 3.67169 26.4621 3.65159C27.4683 3.6187 28.478 3.61687 29.4842 3.65159C30.1116 3.67352 30.3135 3.91478 30.3421 4.56725C30.3654 5.08082 30.3475 5.59806 30.3475 6.11345L30.3493 6.11528Z"/><path d="M30.3475 28.2921C30.3475 28.7801 30.3671 29.2681 30.3421 29.7524C30.3117 30.3738 30.1205 30.6132 29.5468 30.6315C28.5067 30.6645 27.463 30.6626 26.421 30.6315C25.8795 30.6151 25.6632 30.3867 25.6471 29.8292C25.6185 28.7636 25.6185 27.6982 25.6489 26.6326C25.665 26.0807 25.8866 25.8577 26.4317 25.843C27.4736 25.8138 28.5156 25.812 29.5575 25.843C30.0866 25.8595 30.301 26.1007 30.3331 26.6472C30.3654 27.1937 30.3404 27.742 30.3404 28.2903C30.3404 28.2903 30.3439 28.2903 30.3457 28.2903L30.3475 28.2921Z"/><path d="M17.0898 18.5562C15.6421 18.5471 15.5939 18.7627 15.5886 17.01C15.5832 15.2006 15.6761 15.4437 17.1595 15.44C18.5463 15.4364 18.675 15.239 18.6714 16.9899C18.6697 18.7883 18.5678 18.5471 17.0898 18.5562Z"/></symbol></defs>
+      <path d="M-80 304 C200 214 440 174 720 174 C1000 174 1240 214 1520 304 L1520 331 L-80 331 Z" fill="#FFF6EC"/>
+      <path id="arc" d="M-80 260 C200 170 440 130 720 130 C1000 130 1240 170 1520 260" fill="none" stroke="#8F1B22" stroke-width="92"/>
+      <path id="arcT" d="M-80 286 C200 196 440 156 720 156 C1000 156 1240 196 1520 286" fill="none"/>
+      <text class="bandTxt" id="bandText"><textPath href="#arcT" id="bandTp" startOffset="0">ЗА&#160;ЧТО РОДАНИКУ ЛЮБЯТ ПОКУПАТЕЛИ   ЗА&#160;ЧТО РОДАНИКУ ЛЮБЯТ ПОКУПАТЕЛИ   ЗА&#160;ЧТО РОДАНИКУ ЛЮБЯТ ПОКУПАТЕЛИ   ЗА&#160;ЧТО РОДАНИКУ ЛЮБЯТ ПОКУПАТЕЛИ   </textPath></text>
+      <g id="bandMarks" fill="#F5E8CF"></g>
+    </svg>
+  </div>
+  <section id="price" class="blocks"><iframe id="blocksFrame" data-src="blocks/index.html?v=1797381703" scrolling="no" title="За что Роданику любят покупатели и каталог 21 вкуса"></iframe></section>
+</main>
+
+<script>
+(()=>{
+  const $=id=>document.getElementById(id);
+  const hero=$('hero'), stage=$('stage'), rock=$('rock'), haze=$('haze'), prod=$('prod'), title=$('title'), ui=$('ui');
+  const badges=[...document.querySelectorAll('.badge')];
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const MOB=innerWidth<720;   // телефон: первый экран в потоке страницы, без закрепления
+  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)), lerp=(a,b,t)=>a+(b-a)*t;
+  const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+  const rnd=(a,b)=>a+Math.random()*(b-a);
+
+  /* заставка: таймлайн в секундах от готовности фото и шрифта */
+  const veil=$('veil'), sun=$('sun'), topEl=document.querySelector('.top');
+  const outC=t=>1-Math.pow(1-t,3), outQ=t=>1-Math.pow(1-t,4);
+  let iT0=null, iT=reduce?99:0, iDone=reduce, riseY=0, camZ=1, gI=reduce?1:0, birdsAt=reduce?0:3.0, titleGo=false, topGo=false;
+  if(reduce) document.body.classList.remove('intro');
+  { let n=0; const lines=[...title.querySelectorAll('.ln>span')];
+    lines.forEach((sp,li)=>{ const txt=sp.textContent; sp.textContent='';
+      [...txt].forEach((ch,ci)=>{ const e=document.createElement('span'); e.className='ch'; e.textContent=ch;
+        if(ch===' '||ch==='\u00a0'){ e.style.display='inline'; }
+        e.style.setProperty('--d','0s'); sp.appendChild(e); n++; }); });   /* заголовок проявляется целиком, без движения слева направо */
+    title.setAttribute('aria-label',title.textContent.replace(/\s+/g,' ')); }
+  let blocksOn=false;
+  let lastScrollT=0; addEventListener('scroll',()=>{ lastScrollT=performance.now(); },{passive:true});
+  /* рамка с блоками разбирается ~100 мс: создаём её только в паузе прокрутки, иначе на этот кадр прокрутка дёрнется */
+  function loadBlocks(force){ if(blocksOn) return;
+    if(force!==true&&performance.now()-lastScrollT<350&&scrollY<innerHeight*3.2){ setTimeout(loadBlocks,250); return; }
+    blocksOn=true; const f=document.getElementById('blocksFrame'); f.src=f.dataset.src; }
+  if(reduce) loadBlocks(true); else { setTimeout(loadBlocks,MOB?1800:9500); /* телефон: блоки грузим заранее, без пустого экрана при прокрутке */ { let st=0; addEventListener('scroll',()=>{ if(blocksOn) return;   // блоки ниже грузим в паузе прокрутки — без рывка посреди движения
+      if(scrollY>innerHeight*3.2){ loadBlocks(true); return; }
+      clearTimeout(st); if(scrollY>innerHeight*0.6) st=setTimeout(loadBlocks,220); },{passive:true}); } }   // блоки ниже грузятся после пролёта птиц — не мешают им
+  function introStart(){ if(iT0!==null||reduce) return; iT0=performance.now(); }
+  { const im=new Image(); im.src='img/scene.jpg';
+    Promise.all([im.decode().catch(()=>{}), ...[...document.querySelectorAll('#stage img')].map(i=>i.decode().catch(()=>{})), document.fonts?document.fonts.ready:0]).then(()=>introStart());
+    setTimeout(introStart,2500); }
+  function intro(now){
+    if(iDone) return;
+    if(iT0===null){ veil.style.opacity='1'; return; }
+    iT=(now-iT0)/1000;
+    const k=x=>clamp(x,0,1), outQ5=t=>1-Math.pow(1-t,5);
+    veil.style.opacity=(1-outC(k(iT/1.1))).toFixed(3);                                // свет расступается
+    const c=outQ5(k(iT/4.6));                                                           // камера медленно отъезжает: от напитков к городу и небу
+    camZ=MOB?1+0.24*(1-c):1+0.42*(1-c); riseY=MOB?0:(1-c)*Math.min(110,vh*0.12);
+    sun.style.opacity=(Math.sin(Math.min(1,k(iT/0.8))*Math.PI/2)*(1-outC(k((iT-0.6)/2.4)))*0.85).toFixed(3);
+    sun.style.transform=`scale(${(1.9-0.9*c).toFixed(3)})`;
+    gI=k((iT-0.35)/3.4);                                                                // трава заходит с краёв кадра и встаёт
+    if(!titleGo&&iT>1.0){ titleGo=true; title.classList.add('go'); }
+    if(!topGo&&iT>2.7){ topGo=true; topEl.classList.add('go'); document.body.classList.remove('intro'); }
+    if(iT>5.0){ iDone=true; setTimeout(()=>title.classList.add('settled'),2600); setTimeout(loadBlocks,3200); gI=1; riseY=0; camZ=1; veil.style.display='none'; sun.style.display='none'; }
+  }
+
+
+  /* сцена закреплена. Старт — крупный заголовок, снизу на треть торчат напитки, трава по краям.
+     По прокрутке напитки с камнем и городом поднимаются, заголовок остаётся наверху и уменьшается,
+     над напитками по очереди появляются бейджи, в конце — кнопка. */
+  const GDROP=150; let grassO=1, sy=scrollY, target=0, cur=0, vw=innerWidth, vh=innerHeight, grassK=1.6, GH=innerHeight, CH=innerHeight;
+  let grassMax=400, BP=150, S=1, S0=1, Ss=1, A0=0, A1=0, ty0=150, ty1=84, ts1=0.55;
+  let FH=innerHeight, Z0=1, ZK=1;
+  const stickEl=$('stick');
+  // мягкий отпуск: последние полэкрана закрепления первый экран плавно разгоняется от 0 до скорости прокрутки, без рывка
+  const softRelease=()=>{ const E=vh*3.45, R=vh*.5, y=scrollY; const top=y<=E-R?0:y<E?-((y-E+R)**2)/(2*R):-R/2; stickEl.style.top=top.toFixed(1)+'px'; };
+  const readScroll=()=>{ if(MOB){ target=0; return; } const total=vh*4.2; softRelease();   // темп анимации прежний
+  target=reduce?1:clamp(scrollY/Math.max(1,total),0,1)};
+  function place(A,sc){
+    prod.style.transform=`translate(${vw/2-720*sc}px,${A}px) scale(${sc})`;
+    const ax=vw/2, ay=A+716*sc, ss=Ss, ayB=ay, sB=ss;   // фото с напитками одним слоем: камень, напитки и фон двигаются вместе
+    rock.style.transform=`translate(${ax-736*ss}px,${ay-752*ss}px) scale(${ss})`;
+    const sZ=sB*camZ*ZK; stage.style.transform=`translate(${ax-736*sZ}px,${ayB-752*sZ}px) scale(${sZ})`;   // дальний план с городом на 12 % крупнее
+  }
+  let DT=1/60;
+  function applyScroll(p){
+    if(MOB){ title.style.setProperty('--ty',ty0+'px'); haze.style.opacity='0'; ZK=1; place(A0+riseY,S0); return; }
+    const e=ease(clamp(p/0.7,0,1));
+    sy+=(scrollY-sy)*(1-Math.exp(-DT/0.04)); if(Math.abs(scrollY-sy)<0.3) sy=scrollY;
+    title.style.setProperty('--ty',(ty0-sy*0.45)+'px');
+    birdsEl.style.transform=`translateY(${-Math.min(sy*0.45,vh*1.6)}px)`;
+    ZK=lerp(Z0,1,e); place(lerp(A0,A1,e)+riseY,lerp(S0,S,e));
+    grassK=1.6;                                     // трава статичная, как в референсе: по краям до середины экрана
+    haze.style.opacity='0';
+    badges.forEach((b,i)=>{
+      const k=clamp((p-0.42-[1,0,2][i]*0.06)/0.14,0,1), pop=1+Math.sin(k*Math.PI)*0.12;
+      b.style.opacity=Math.max(k,.003).toFixed(3);   // не ноль: Safari заранее рисует бейджи, без рывка в момент появления
+      const bs=BP/(150*S);
+      b.style.transformOrigin='50% 100%';
+      b.style.transform=`translateY(${(1-k)*26}px) scale(${(0.6+0.4*k)*pop*bs}) rotate(${(1-k)*(i%2?9:-9)}deg)`;
+    });
+    ui.style.setProperty('--uo',Math.max(.003,clamp((p-0.56)/0.14,0,1)).toFixed(3)); ui.classList.toggle('off',p<0.6);   // кнопка проявляется вместе с последним бейджем, без паузы
+  }
+
+  /* холсты */
+  const gc=$('grass'), gx=gc.getContext('2d'), gbc=$('grassBack'), gbx=gbc.getContext('2d'), gnc=$('grassNear'), gnx=gnc.getContext('2d'), bc=$('birds'), bx=bc.getContext('2d');
+  let grads=[];
+  let dpr=1, blades=[], gD=[1,1,1], heroH=0;
+  function layout(){vw=innerWidth; vh=innerHeight; GH=vh; const desk=vw>=720, port=desk&&vh>vw*1.15;   // планшеты — как компьютер; вертикальный — фото меньше, вокруг воздух
+    const tab=desk&&vw<1400&&vh>=vw*0.68, tk=tab?clamp((1400-vw)/400,0,1):0;   // планшет: заголовок крупнее, напитки на старте ближе
+    Z0=tab?(port?1.2:1.12):1;
+    const fs=desk?(port?vw*0.086:Math.min(86*vw/1440*(1+0.18*tk),vh*(0.096+0.008*tk))):vw*0.085+1;
+    title.style.setProperty('--fs',fs+'px');
+    const tH=title.offsetHeight;
+    ty0=desk?Math.max(112,vh*0.12+12):Math.max(94,vh*.11+10);
+    ty1=desk?70:Math.max(66,vh*.08); ts1=desk?Math.max(0.5,Math.min(0.62,56/fs)):0.7;
+    grassMax=Math.max(160, vh-(ty0+tH)-24);             // от низа экрана до низа заголовка
+    const TB=desk?92:76;                                  // в финале заголовок уже ушёл: бейджи под шапкой
+    BP=desk?Math.min(172,vh*0.192,port?vw*0.132:999):124;
+    // напитки в 1,5 раза крупнее; финальный кадр выше экрана: после закрепления блок докручивается
+    // и открывает кнопку и камень снизу (90 px от банки до кнопки, 140 px от кнопки до низа)
+    const BANDC=Math.round(400*vw/1440);                  // сколько камня закрывает полоса по центру
+    const gapB=desk?108:56, airB=(desk?164:36)+BANDC;   // второй блок на 60 px ниже               // кнопка ниже на 20, под ней +60 воздуха               // финальный кадр — один экран: бейджи, напитки, кнопка
+    S=desk?Math.min(port?vw/860:1.2*vw/1440, (vh-24-68-gapB-TB-6-BP*0.9)/(726-149)):vw/700;   // напитки чуть дальше: когда появились плашки, кнопка целиком в кадре (24 px до низа)
+    A1=TB+6+BP*0.9-149*S;                                  // бейджи на 37 px выше напитков
+    if(port){ const free=vh-40-(A1+726*S+gapB+68); if(free>0) A1+=free*0.5; }   // вертикальный планшет: финальный кадр по центру экрана, сверху небо
+    const BF=A1+726*S;
+    FH=Math.max(vh, Math.round(A1+726*S+gapB+68+airB)); GH=vh;   // камень продолжается под кнопкой
+    hero.style.setProperty('--fh',FH+'px'); hero.style.setProperty('--ub',airB+'px');
+    S0=S; A0=vh-(716-518*0.2)*S;                            // старт: снизу торчит верхняя треть кваса
+    Ss=port?Math.max(S, vw/1472):Math.max(S, vw/1472, (vh-(A1+716*S))/215+0.01);   // вертикальный планшет: фото не раздуваем по высоте экрана   // масштаб фото от экрана, а не от высоты блока: старт как раньше
+    // точки фото: координаты генерации → сцена
+    const gX=x=>(65+1.031*x)*0.8, gY=y=>50+(103+1.031*y)*0.8;
+    // заголовок: равный зазор от логотипа до букв и от букв до крышки кваса (в стартовом кадре)
+    { const lh=fs*.96-4, inkTop=(lh-1.362*fs)/2+0.355*fs, inkH=2*lh+0.714*fs;
+      const L=$('logo'), lb=L.offsetTop+L.offsetHeight, cap=A0+716*S0+(gY(98)-752)*Ss*Z0;
+      if(desk&&cap-lb>inkH+60){ ty0=(lb+cap-inkH)/2-inkTop; grassMax=Math.max(160, vh-(ty0+tH)-24); } }
+    if(desk){ A0+=60; ty0+=20; }   // шапка на 10 px ниже сдвигает центр на 5 — заголовок остаётся на месте                                      // старт: продукты с фоном на 40 px ниже, заголовок на месте — больше воздуха
+    if(tab){ const lh=fs*.96-4, inkTop=(lh-1.362*fs)/2+0.355*fs, inkH=2*lh+0.714*fs, ce=document.querySelector('.contacts'), cb=ce.offsetTop+ce.offsetHeight;   // без сдвига шапки на заставке
+      ty0=Math.max(ty0, cb+24-inkTop);                                  // заголовок не прилипает к телефону и почте
+      const cap=A0+716*S0+(gY(98)-752)*Ss*Z0, need=ty0+inkTop+inkH+28;  // крышка кваса не наезжает на заголовок
+      if(cap<need) A0+=need-cap; }
+    if(MOB){ ty0=Math.round(84*vw/390); A0-=Math.round(40*vw/390); }   // телефон: заголовок и кадр выше, между ними место для птиц
+    // плашки в финальном кадре: слева от лимонада, справа от кваса на уровне жидкости, справа от банки
+    { const r=Ss/S, bs=BP/(150*S), h=75*bs, px=x=>720+(gX(x)-736)*r, py=y=>716+(gY(y)-752)*r, g=46/S, hw=badges.map(b=>(b.offsetWidth||190)/2);
+      // центр плашки: доставка (шире) справа от кваса у крышки, 15 000 слева от лимонада, 21 день справа от банки — крайние симметрично
+      const at=[[px(915)+g*1.3+hw[0]*bs+25/S, py(115)+105/S], [px(597)-g-hw[1]*bs-20/S, py(390)-40/S], [px(1047)+g+hw[2]*bs+30/S, py(390)+125/S]];   // доставка −15 и +50 px, 21 день +60 px на экране
+      { const lim=(vw/2-28)/S; at.forEach((q,i)=>{ const half=hw[i]*BP/150/S, m=lim-half; q[0]=720+clamp(q[0]-720,-m,m); }); }   // бейджи не выходят за край экрана
+      badges.forEach((b,i)=>{ b.style.left=(at[i][0]-hw[i])+'px'; b.style.top=(at[i][1]+h-150)+'px'; }); }
+    hero.style.setProperty('--H',Math.round(FH+vh*3.2)+'px');   // = FH + 3,45 экрана закрепления − полразгона   // анимация растянута на ~4,2 экрана прокрутки — спокойнее
+    readScroll();
+    dpr=Math.min(2,devicePixelRatio||1);
+    // размытые слои травы рисуем в пониженном разрешении: после размытия разницы не видно, а кадр легче
+    gD=[Math.min(1.5,dpr),Math.min(1,dpr),0.5];
+    { const f=$('fadeout'), t0=vh; f.style.top=t0+'px'; f.style.height=Math.max(0,FH-t0)+'px'; }
+    CH=GH+GDROP;   // холст травы на высоту экрана плюс запас снизу: легче кадр; трава остаётся на месте и низом сливается с травой на фото
+    [gc,gbc,gnc].forEach((c,i)=>{c.width=Math.round(vw*gD[i]); c.height=Math.round(CH*gD[i]); c.style.height=CH+'px';});
+    heroH=hero.offsetHeight;
+    bc.width=bc.height=1; bc.style.display='none'; if(typeof flockPos==='function') try{ flockPos(); }catch(_){}
+    makeGrads();
+    buildGrass();
+    if(MOB) mobLayout(); }
+  /* телефон: бейджи и кнопка — одной группой под напитками; полоса «За что любят» — широкая змейка */
+  let mobEl=null, mobBand=false, mobDirty=true;
+  function mobLayout(){
+    mobDirty=true; ZK=1; haze.style.opacity='0'; place(A0,S0); title.style.setProperty('--ty',ty0+'px');
+    if(!mobEl){ mobEl=document.createElement('div'); mobEl.className='mob'; const row=document.createElement('div'); row.className='row';
+      [1,0,2].forEach(i=>{ const b=badges[i]; b.style.opacity=''; b.style.transform=''; b.querySelectorAll('small br').forEach(r=>r.replaceWith(' ')); row.appendChild(b); });
+      mobEl.append(row, ui.querySelector('.cta')); stickEl.appendChild(mobEl);
+      const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }),{rootMargin:'0px 0px -12% 0px'});
+      [...row.children,mobEl.querySelector('.cta')].forEach(b=>b&&io.observe(b));
+      new IntersectionObserver(es=>es.forEach(e=>mobEl.classList.toggle('off',!e.isIntersecting))).observe(mobEl); }   // иконки бейджей не анимируются, когда первый экран ушёл
+    const st=stickEl.getBoundingClientRect().top, bot=Math.max(...[...document.querySelectorAll('#stage .lbl')].map(l=>l.getBoundingClientRect().bottom))-st;
+    const top=Math.round(bot+44); mobEl.style.top=top+'px';
+    { let ex=$('sext'); if(!ex){ ex=document.createElement('div'); ex.id='sext'; ex.setAttribute('aria-hidden','true'); stage.after(ex); }
+      const sz=Ss, tx=vw/2-736*sz, ty=A0+716*S0-752*sz;
+      ex.style.transform=`translate(${tx}px,${ty+(1370+1320)*sz-2}px) scale(${sz},${-sz})`; }
+    const k=vw/390; FH=Math.round(top+mobEl.offsetHeight+255*k);   // от кнопки до ленты столько же воздуха, сколько от ленты до блока 2   // лента слева выше всего — кнопка остаётся над ней
+    document.querySelector('.band').style.setProperty('--bk',k);
+    hero.style.setProperty('--fh',FH+'px'); hero.style.setProperty('--H',FH+'px');
+    $('fadeout').style.display='none';   // без тёмной полупрозрачной подложки
+    heroH=hero.offsetHeight;
+    if(!mobBand){ mobBand=true;
+      // змейка: слева над фото, наискосок вниз — дальше идёт уже по второму блоку
+      const D='M-60 92 C50 64 140 72 210 118 S330 206 460 196';
+      bandSvg.setAttribute('viewBox','0 0 390 340');
+      arcEl.setAttribute('d',D); arcEl.setAttribute('stroke-width','66');
+      document.getElementById('arcT').setAttribute('d',D); bandText.setAttribute('dy','12');   // текст по оси ленты: сдвиг поперёк пути, без перекоса на изгибах
+      bandSvg.querySelector(':scope > path').setAttribute('d','M-60 121 C50 93 140 101 210 147 C235 163 258 180 285 194 L285 196 L-60 196 Z');
+      markEls.forEach(m=>{ m.setAttribute('width',34); m.setAttribute('height',34); m.setAttribute('x',-17); m.setAttribute('y',-17); });
+      arcLen=arcEl.getTotalLength(); measure(); }
+  }
+
+  /* трава: стебли и колоски, колышутся порывами ветра */
+  function makeGrads(){
+    // общий вертикальный градиент: тёмный низ в тени, светлые кончики в контровом свете
+    grads=[];
+    const tones=[[62,30,16, 56,48,36, 47,88,70],[70,32,15, 64,45,34, 52,80,66],[54,34,17, 50,55,40, 44,92,74],[80,28,14, 72,38,30, 58,70,60]];
+    for(const ctx of [gx,gbx,gnx]){
+      grads.push(tones.map(t=>{const g=ctx.createLinearGradient(0,GH,0,GH-vh*0.62);
+        g.addColorStop(0,`hsl(${t[0]},${t[1]}%,${t[2]}%)`); g.addColorStop(0.45,`hsl(${t[3]},${t[4]}%,${t[5]}%)`); g.addColorStop(1,`hsl(${t[6]},${t[7]}%,${t[8]}%)`); return g;}));
+    }
+  }
+  function buildGrass(){
+    blades=[]; const W=vw, H=MOB?vh*0.7:vh;   // телефон: трава ниже
+    const add=(o)=>blades.push(Object.assign({ph:rnd(0,6.28),sp:rnd(0.75,1.25),tone:(Math.random()*4)|0,ear:0,layer:1,gd:rnd(0,0.42)},o));
+    // по краям: тонкие стебли, камыши, метёлки дикой травы, широкие листья
+    for(let i=0,n=Math.round(W/2.4);i<n;i++){
+      const x=rnd(-60,W+60), u=x/W, d=Math.abs(u-0.5)*2;
+      const edge=Math.min(1,Math.pow(d,2.2)*(u>0.5?1.6:1.35));   // справа гуще
+      if(Math.random()>edge*0.95+0.05) continue;
+      const depth=Math.random(), side=u<.5?1:-1, r=Math.random();
+      let kind='blade'; if(d>0.72&&r<0.1) kind='reed'; else if(d>0.55&&r<0.24) kind='wheat'; else if(d>0.5&&r<0.42) kind='stalk';
+      let h=H*rnd(0.09,0.30)*(0.35+edge*0.8)*(0.7+depth*0.5), w=rnd(1.4,4.2)*(0.6+depth*0.8), lean=rnd(-0.25,0.25)-side*0.06;
+      if(kind==='reed'){h=H*rnd(0.34,0.56)*(0.8+depth*0.3); w=rnd(1.6,2.8)*(0.7+depth*0.6); lean=rnd(-0.12,0.16)*side;}
+      if(kind==='leaf'){h=H*rnd(0.2,0.4); w=rnd(7,13)*(0.7+depth*0.6); lean=-side*rnd(0.25,0.55);}
+      if(kind==='stalk'){h=H*rnd(0.22,0.42)*(0.7+depth*0.4); w=rnd(0.9,1.5); lean=rnd(-0.2,0.2);}
+      if(kind==='wheat'){h=H*rnd(0.26,0.5)*(0.75+depth*0.35); w=rnd(1.1,1.9)*(0.7+depth*0.5); lean=rnd(-0.1,0.22)*-side;}
+      add({x,h,depth,w,lean,kind,layer:depth<0.4?0:1,ear:kind==='reed'?(Math.random()<0.75?1:0):kind==='wheat'?3:kind==='stalk'?2:(Math.random()<0.1?1:0)});
+    }
+    // низкая кромка вдоль всего низа, в центре совсем короткая
+    for(let i=0,n=Math.round(W/5);i<n;i++){
+      const x=rnd(-20,W+20), d=Math.abs(x/W-0.5)*2, depth=rnd(0.3,1);
+      add({x,h:H*rnd(0.025,0.08)*(0.7+d*0.9),depth,w:rnd(1.2,3),lean:rnd(-0.35,0.35),kind:'blade',layer:1,ear:Math.random()<0.05?1:0});
+    }
+    // самый ближний план: несколько крупных размытых стеблей у самых краёв
+    for(let i=0;i<0;i++){   // ближний план выключен
+
+      const left=Math.random()<.5, x=left?rnd(-80,W*0.14):rnd(W*0.86,W+80), side=left?1:-1;
+      add({x,h:H*rnd(0.3,0.62),depth:1,w:rnd(10,22),lean:-side*rnd(0.05,0.35),kind:'leaf',layer:2});
+    }
+    blades.sort((a,b)=>a.depth-b.depth);
+  }
+  // ветер: порывы бегут волной слева направо, сила то нарастает, то стихает
+  const gust=(t,x)=>{const env=0.55+0.65*Math.pow(Math.max(0,Math.sin(t*0.16+0.8)),2)+0.2*Math.sin(t*0.37);
+    return (Math.sin(t*0.62-x*0.0021)*0.55+Math.sin(t*1.45-x*0.0052)*0.22+Math.sin(t*0.23)*0.3)*env;};
+  let gLast=0;
+  function drawBlade(ctx,G,b,t){
+    const gp=gI>=1?1:clamp((gI-b.gd*0.6)/(1-0.25),0,1), gg=gI>=1?1:1-Math.pow(1-gp,4);
+    const gx0=(1-gg)*(b.x<vw/2?-1:1)*vw*(0.16+0.12*b.depth);   // ближние стебли заходят издалека — параллакс
+    ctx.save(); ctx.translate(gx0,0);
+    const base=GH+GDROP, h=grassMax*Math.tanh(b.h*grassK*(0.25+0.75*gg)/grassMax)+GDROP;   // колосья не выше заголовка; корни опущены за край экрана
+    const sway=b.kind==='reed'?0.1:(b.kind==='leaf'?0.16:(b.kind==='stalk'||b.kind==='wheat'?0.2:0.15));
+    // пружина: стебель догоняет ветер с запаздыванием и чуть перелетает — гибкость и вес колоса
+    const tgt=b.lean+gust(t,b.x)*sway*(0.55+b.depth*0.6)*b.sp;
+    if(b.cb===undefined){b.cb=tgt; b.cv=0;}
+    const stiff=b.ear===3||b.kind==='reed'?9:(b.kind==='leaf'?14:18), damp=b.ear===3?2.6:3.4;
+    b.cv+=((tgt-b.cb)*stiff-b.cv*damp)*gDT; b.cb+=b.cv*gDT;
+    const flutter=Math.sin(t*(b.kind==='stalk'?5.2:3.1)*b.sp+b.ph)*(b.kind==='stalk'?0.035:0.015)*(0.5+Math.abs(b.cv));
+    const bend=b.cb+flutter;
+    const tipX=b.x+bend*h, tipY=base-h*(1-Math.abs(bend)*0.22);
+    const c1x=b.x+bend*h*0.08, c1y=base-h*0.4;              // кубическая кривая: прямой низ, изгиб к кончику
+    const c2x=b.x+bend*h*(b.kind==='leaf'?0.45:0.6), c2y=base-h*(b.kind==='leaf'?0.85:0.78);
+    ctx.globalAlpha=b.layer===2?0.85:(0.62+b.depth*0.38);
+    ctx.fillStyle=G[b.tone];
+    if(b.kind==='stalk'||b.kind==='wheat'){                  // тонкий стебель метёлки или колоса — линией
+      ctx.strokeStyle=G[b.tone]; ctx.lineWidth=b.w;
+      ctx.beginPath(); ctx.moveTo(b.x,base); ctx.bezierCurveTo(c1x,c1y,c2x,c2y,tipX,tipY); ctx.stroke();
+    } else {
+      const hw=b.w/2;
+      ctx.beginPath(); ctx.moveTo(b.x-hw,base);
+      ctx.bezierCurveTo(c1x-hw*0.9,c1y,c2x-hw*0.35,c2y,tipX,tipY);
+      ctx.bezierCurveTo(c2x+hw*0.25,c2y,c1x+hw*0.8,c1y,b.x+hw,base); ctx.fill();
+      if(b.layer===1 && b.depth>0.4 && b.h>vh*0.07){       // просвечивающая кромка и центральная жилка
+        ctx.globalAlpha=0.3*b.depth; ctx.strokeStyle='#ffe2a0'; ctx.lineWidth=0.6;
+        ctx.beginPath(); ctx.moveTo(c1x+hw*0.5,c1y); ctx.bezierCurveTo(c1x+hw*0.4,c1y,c2x,c2y,tipX,tipY); ctx.stroke();
+      }
+    }
+    if(b.ear===1){                                           // колосок/метёлка камыша
+      const ang=Math.atan2(tipY-c2y,tipX-c2x);
+      ctx.save(); ctx.translate(tipX,tipY); ctx.rotate(ang+Math.PI/2);
+      ctx.globalAlpha=0.75+b.depth*0.25; ctx.fillStyle=b.kind==='reed'?'#b98d4c':'#dcb46a';
+      const L=h*(b.kind==='reed'?0.14:0.1), k=Math.max(1.2,b.w*(b.kind==='reed'?0.75:0.5));
+      for(let j=0;j<9;j++){const yy=-j*L/9; ctx.beginPath(); ctx.ellipse(-k*0.4,yy,k*0.45,k*1.0,-0.4,0,6.28); ctx.ellipse(k*0.4,yy-L/18,k*0.45,k*1.0,0.4,0,6.28); ctx.fill();}
+      ctx.restore();
+    } else if(b.ear===3){                                    // колос: два ряда колосков с остями
+      const ang=Math.atan2(tipY-c2y,tipX-c2x)-b.cv*0.12;        // тяжёлый колос кивает с запаздыванием
+      ctx.save(); ctx.translate(tipX,tipY); ctx.rotate(ang+Math.PI/2);
+      const L=h*0.19, n=12, k=Math.max(2,b.w*1.6), a=0.72+b.depth*0.28;
+      for(let j=0;j<n;j++){
+        const yy=-L+j*L/n*1.05, side=j%2?1:-1, sz=k*(1-Math.abs(j/n-0.45)*0.6);
+        ctx.globalAlpha=a*0.55; ctx.strokeStyle='#f3dc9e'; ctx.lineWidth=0.5;   // ость
+        ctx.beginPath(); ctx.moveTo(side*sz*0.5,yy); ctx.lineTo(side*sz*(1.6+Math.sin(b.ph+j)*0.4),yy-L*0.42); ctx.stroke();
+        ctx.globalAlpha=a; ctx.fillStyle=j%3?'#d4ab5e':'#bf9245';
+        ctx.beginPath(); ctx.ellipse(side*sz*0.42,yy,sz*0.5,sz*1.15,side*0.42,0,6.28); ctx.fill();
+        ctx.globalAlpha=a*0.5; ctx.fillStyle='#ffe7a8';                       // блик контрового света
+        ctx.beginPath(); ctx.ellipse(side*sz*0.62,yy-sz*0.3,sz*0.18,sz*0.6,side*0.42,0,6.28); ctx.fill();
+      }
+      ctx.globalAlpha=a*0.6; ctx.strokeStyle='#f3dc9e'; ctx.lineWidth=0.5;
+      ctx.beginPath(); ctx.moveTo(0,-L); ctx.lineTo(Math.sin(b.ph)*2,-L-L*0.5); ctx.stroke();   // верхняя ость
+      ctx.restore();
+    } else if(b.ear===2){                                    // метёлка дикой травы: веточки с семенами
+      ctx.save(); ctx.translate(tipX,tipY);
+      ctx.globalAlpha=0.7+b.depth*0.3; ctx.strokeStyle='#e9cc8a'; ctx.fillStyle='#f1d89c'; ctx.lineWidth=0.6;
+      const L=h*0.16, ang=Math.atan2(tipY-c2y,tipX-c2x);
+      for(let j=0;j<6;j++){
+        const sY=j*L/6, side=j%2?1:-1, a2=ang+side*(0.5+j*0.05)+Math.sin(t*3+b.ph+j)*0.08;
+        const px=-Math.cos(ang)*sY, py=-Math.sin(ang)*sY, ex=px+Math.cos(a2)*L*0.45, ey=py+Math.sin(a2)*L*0.45;
+        ctx.beginPath(); ctx.moveTo(px,py); ctx.lineTo(ex,ey); ctx.stroke();
+        for(let k=1;k<=3;k++){ctx.beginPath(); ctx.ellipse(px+(ex-px)*k/3,py+(ey-py)*k/3,1.1,2,a2,0,6.28); ctx.fill();}
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+  let gDT=0.016;
+  let gDraw=-1;
+  function drawGrass(t){
+    if(t-gDraw<1/30 && gDraw>=0) return;                             // 30 кадров в секунду: на тихом колыхании разницы не видно
+    gDT=Math.min(0.06,Math.max(0.001,t-gLast)); gLast=t; gDraw=t;
+    [gx,gbx].forEach((c,i)=>{c.setTransform(gD[i],0,0,gD[i],0,0); c.clearRect(0,0,vw,CH);});
+    for(const b of blades){ if(b.layer===2) continue; drawBlade(b.layer===0?gbx:gx, grads[b.layer===0?1:0], b, t); }
+    gx.globalAlpha=gbx.globalAlpha=1;
+    // низ стеблей мягко уходит в траву на фото — без ровной линии, когда сцена доезжает до кнопки
+    [gx,gbx].forEach(c=>{ const g=c.createLinearGradient(0,GH+8,0,GH+GDROP); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,1)');   // растворение — ниже края первого экрана
+      c.globalCompositeOperation='destination-out'; c.fillStyle=g; c.fillRect(0,GH+8,vw,GDROP); c.globalCompositeOperation='source-over'; });
+  }
+
+
+
+  /* птицы — скворцы из сгенерированного листа (2 ряда × 8 кадров: сбоку и снизу), движение по покадровому разбору референса:
+     впереди влетают 2–3 птицы, за ними стая; стая растягивается и «дышит» (кто выше, кто ниже),
+     передние уходят дугой вверх к левому краю, задние отстают ниже — стая рассыпается на две группы.
+     Экран пересекают примерно за 4 с. Крылья быстрые — 7–9 взмахов в секунду сериями,
+     между сериями короткий «прыжок» со сложенными крыльями или планирование. */
+  const birds=[]; let passStart=-9, passGap=2, passY=0.45;
+  const smooth=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+  function newPass(t){
+    passStart=t; passGap=rnd(1.5,3); passY=rnd(0.4,0.5); birds.length=0;
+    const n=12+((Math.random()*3)|0), U=Math.max(0.75,vw/1440);
+    for(let i=0;i<n;i++){
+      const scout=i<3, lead=scout?1:Math.random();                 // 1 — голова стаи, 0 — хвост
+      birds.push({
+        dx:scout?rnd(0,50)*U:(110+(1-lead)*320+rnd(0,60))*U, dy:rnd(-24,24)*U, lead,
+        v:scout?rnd(1.03,1.1):(0.88+lead*0.16+rnd(-0.03,0.03)),
+        rise:(lead>0.55?rnd(70,150):rnd(-15,25))*U,               // передние — дугой вверх, задние — чуть ниже
+        span:rnd(10.5,15.5)*U*(0.85+lead*0.25), row:Math.random()<0.6?0:1,
+        hz:rnd(5.5,7), burst:rnd(0.5,1.0), rest:rnd(0.14,0.4), glide:Math.random()<0.4, off:rnd(0,2), ph:rnd(0,1),
+        br:rnd(5,12)*U, bf:rnd(1.1,2.2), bph:rnd(0,6.28)});
+    }
+  }
+  const sprite=new Image(); sprite.src='img/birds-sprite.png';
+  // один взмах по углу крыла: вниз (60 % времени) — вверх, полвверх, ровно, полвниз, вниз; вверх (40 %) — крыло сложено, снова вверх
+  const BEAT=[[0,0.12],[4,0.24],[2,0.36],[1,0.48],[3,0.62],[5,0.84],[0,1]];
+  function drawBird(x,y,b,t,tilt,pg){
+    if(!sprite.complete||!sprite.naturalWidth) return;
+    const C=sprite.naturalHeight/2, tt=t+b.off, cyc=b.burst+b.rest, k=tt%cyc, sz=b.span*2.4*(1+0.5*smooth(pg));   // перспектива: к левому краю стая ближе — птицы растут в 1,5 раза
+    let f;
+    if(k>b.burst) f=b.glide?7:5;                                    // пауза: планирование или сложенные крылья
+    else{ const ph=(tt*b.hz+b.ph)%1; f=BEAT.find(e=>ph<e[1])[0]; }
+    const row=b.row;
+    bx.save(); bx.translate(x,y); bx.rotate(tilt);
+    bx.drawImage(sprite,f*C,row*C,C,C,-sz/2,-sz/2,sz,sz);
+    bx.restore();
+  }
+  /* Птицы — видео настоящей стаи (превью iStock 1322351568, зелёный фон вырезается на лету).
+     Тот же полёт, что в прототипе v10: один пролёт по кругу, справа налево, ×0,85;
+     слой прижат к левому краю экрана — первая птица всегда улетает за край. */
+  const flockV=document.createElement('video');
+  flockV.muted=true; flockV.defaultMuted=true; flockV.playsInline=true; flockV.setAttribute('muted',''); flockV.setAttribute('playsinline',''); flockV.setAttribute('webkit-playsinline','');
+  Object.assign(flockV,{preload:'auto',loop:false});
+  /* фон вырезан заранее: Safari — HEVC с прозрачностью, остальные — WebM VP9 с прозрачностью. Кадр не копируется в WebGL — легко и без подвисаний */
+  const isSaf=/^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
+  flockV.src=isSaf?'vid/flock-a.mov':'vid/flock-a.webm';
+  flockV.setAttribute('aria-hidden','true'); flockV.id='flockV';
+  flockV.style.cssText='position:absolute;left:0;top:0;width:10px;height:auto;opacity:.9;pointer-events:none;visibility:hidden;will-change:transform';
+  $('birds').after(flockV);
+  flockV.addEventListener('error',()=>{ flockV.style.display='none'; });   // ролик не открылся — просто без птиц, сцена не стоит
+  flockV.addEventListener('loadedmetadata',()=>{flockV.playbackRate=0.85});
+  const FVW=768,FVH=432, F_END=3.88, F_PAUSE=innerWidth<720?5000:6000;   // ролик начинается с бывших 0,15 с
+  let fWait=false, fStarted=false;
+  function flockPos(){ const dk=vw>=720, SC=dk?0.76:0.7, w=Math.max(vw,vh*0.95)*SC, h=w*FVH/FVW;
+    flockV.style.width=w+'px'; flockV.style.height=h+'px';
+    flockV.style.left=(dk?-vw*0.23:0)+'px'; flockV.style.top=((dk?vh*0.45:ty0+title.offsetHeight+58*vw/390)-h*0.42)+'px'; }   /* компьютер: стая ниже заголовка, сдвинута влево — улетает за левый край */
+  function drawBirds(t){
+    if(reduce) return;
+    if(!iDone&&iT<birdsAt){ if(!flockV.paused) flockV.pause(); fStarted=false; return; }
+    if(!fStarted){ fStarted=true; flockV.currentTime=0; flockV.style.visibility='visible'; flockV.play().catch(()=>{}); }
+    if(!fWait&&(flockV.ended||flockV.currentTime>=F_END)){ fWait=true; flockV.pause(); flockV.style.visibility='hidden';
+      setTimeout(()=>{ flockV.currentTime=0; flockV.play().then(()=>{ flockV.style.visibility='visible'; }).catch(()=>{}); fWait=false; },F_PAUSE); }
+  }
+  flockPos();
+
+  const bandSvg=document.getElementById('bandSvg'), bandTp=document.getElementById('bandTp'), blocksFrame=document.getElementById('blocksFrame');
+  let bandO=0;
+  // бегущая строка: смещение прямо от прокрутки (без догоняющего сглаживания — не «подтормаживает»),
+  // между фразами — знак из логотипа, ставится по точке и наклону буквы-разделителя
+  const bandText=document.getElementById('bandText'), bandMarks=document.getElementById('bandMarks');
+  if(MOB){ const S='\u2002\u2002\u2002'; bandTp.textContent=('ЗА\u00a0ЧТО РОДАНИКУ ЛЮБЯТ ПОКУПАТЕЛИ'+S).repeat(4); }   // телефон: один знак между повторами фразы
+  const sepIdx=[]; {const str=bandTp.textContent; let i=0; while(i<str.length){ if(str[i]==='\u2002'){ let j=i; while(j<str.length&&str[j]==='\u2002') j++; if(j-i>=3) sepIdx.push(i+((j-i)>>1)); i=j; } else i++; } }   // знак — в середине каждого пропуска
+  bandMarks.innerHTML=sepIdx.map(()=>'<use href="#mark" width="50" height="50" x="-25" y="-25"/>').join('');
+  const markEls=[...bandMarks.children]; let bandLast=null, bandP=0, sepAt=null;
+  /* Safari: getSubStringLength/getStartPositionOfChar у текста на дуге падают для букв за краем пути — поэтому
+     длины меряем один раз на невидимой прямой строке, а знаки ставим по самой дуге (getPointAtLength) */
+  const arcEl=document.getElementById('arc'); let arcLen=arcEl.getTotalLength();
+  const measure=()=>{ const str=bandTp.textContent, ns='http://www.w3.org/2000/svg', t=document.createElementNS(ns,'text');
+    t.setAttribute('class','bandTxt'); t.style.letterSpacing='0'; t.setAttribute('x','0'); t.setAttribute('y','-9999'); t.setAttribute('visibility','hidden'); t.textContent=str; bandSvg.appendChild(t);
+    const ls=parseFloat(getComputedStyle(bandText).letterSpacing)||0, L=n=>t.getSubStringLength(0,n)+n*ls;   // разрядку добавляем сами: Safari её в замер не включает
+    try{ const iz=str.indexOf('ЗА',3); bandP=L(iz); sepAt=sepIdx.map(ci=>L(ci)+(t.getSubStringLength(ci,1)+ls)/2); }catch(_){ bandP=0; sepAt=null; }
+    t.remove(); bandLast=null; };
+  measure(); if(document.fonts) document.fonts.ready.then(measure);
+  function band(){
+    const r=bandSvg.getBoundingClientRect(); if(r.bottom<-50||r.top>vh+50) return;
+    if(!bandP) measure(); if(!bandP) return;
+    const k=clamp((vh-r.top)/(vh+r.height),0,1);          // 0 — полоса появилась снизу, 1 — ушла вверх
+    // в финальном кадре первого экрана фраза читается целиком слева: «За что Роданику любят покупатели ✺»
+    const restTop=r.top+scrollY-(heroH-vh), kRest=clamp((vh-restTop)/(vh+r.height),0,1);
+    const o=MOB?+(24-(performance.now()/1000*62)%bandP).toFixed(2):Math.round((300-bandP+(kRest-k)*600)*4)/4; if(o===bandLast) return; bandLast=o;   // телефон: строка бежит сама, ровно и быстро
+    bandTp.setAttribute('startOffset',o);
+    markEls.forEach((el,m)=>{ const along=o+(sepAt?sepAt[m]:-1e4);
+      if(along<30||along>arcLen-30){ el.setAttribute('visibility','hidden'); return; }
+      const p=arcEl.getPointAtLength(along), q=arcEl.getPointAtLength(Math.min(arcLen,along+1)), a=Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI;
+      el.setAttribute('visibility','visible');
+      el.setAttribute('transform','translate('+p.x.toFixed(1)+','+p.y.toFixed(1)+') rotate('+a.toFixed(1)+')'); });
+  }
+  const blocksSec=blocksFrame.parentNode; let frameH=0;
+  addEventListener('message',e=>{ if(e.data&&e.data.rodH){ frameH=e.data.rodH; blocksFrame.style.height=frameH+'px'; scene(); } if(e.data&&e.data.rodWant) sendScroll(true); });
+  // сцена броска: рамка липнет, когда ролик встаёт по центру окна; прокрутка за это время ведёт уменьшение ролика
+  function scene(){ let cw, inf; try{ cw=blocksFrame.contentWindow; inf=cw.rodSceneInfo&&cw.rodSceneInfo(); }catch(_){ return; }
+    if(!inf||!frameH){ blocksSec.style.height=''; blocksFrame.style.top='0px'; return; }
+    const pinTop=inf.pt;
+    blocksFrame.style.top=(pinTop-inf.vy)+'px'; blocksSec.style.height=(frameH+inf.extra)+'px';
+    const p=(pinTop-(blocksSec.getBoundingClientRect().top+inf.vy))/inf.extra; cw.rodScene(p); }
+  // блоку 2 внутри рамки нужна прокрутка страницы: отдаём верх рамки и высоту окна раз в кадр, только когда меняются
+  let lastFT=null, sQ=false;
+  function sendScroll(force){ if(MOB&&!force) return;   // телефон: блок 2 статичный, прокрутку в рамку не передаём
+    const t=Math.round(blocksFrame.getBoundingClientRect().top), h=innerHeight; scene(); { const cw=blocksFrame.contentWindow; try{ cw&&cw.rodWave&&cw.rodWave(scrollY); }catch(_){} }   // волне перед каталогом — прокрутка страницы каждый кадр
+    if(!force&&t===lastFT) return; lastFT=t; const cw=blocksFrame.contentWindow; if(!cw) return;
+    try{ cw.dispatchEvent(new cw.MessageEvent('message',{data:{rodScroll:t,vh:h}})); }catch(_){ cw.postMessage({rodScroll:t,vh:h},'*'); } }   // в том же кадре, без очереди сообщений
+  addEventListener('scroll',()=>{ if(sQ) return; sQ=true; requestAnimationFrame(()=>{ sQ=false; sendScroll(); }); },{passive:true});
+  { let rw=innerWidth; addEventListener('resize',()=>{ if(MOB&&innerWidth===rw) return; rw=innerWidth; sendScroll(true); }); }   /* панель Safari меняет высоту — блок 2 не трогаем */ blocksFrame.addEventListener('load',()=>sendScroll(true));
+  let last=performance.now();
+  function tick(now){
+    requestAnimationFrame(tick);   // следующий кадр заказан заранее: ошибка в кадре не останавливает сцену
+    try{
+    const dt=Math.min(0.05,(now-last)/1000); last=now; DT=dt; try{ band(); }catch(_){} intro(now);
+    cur+=(target-cur)*(1-Math.exp(-dt/0.05));  // почти вплотную за прокруткой: сцена не догоняет и не дёргается
+    const y=scrollY, inHero=y<heroH;             // ниже первого блока сцену не перерисовываем
+    if(MOB){ if(!iDone||mobDirty){ applyScroll(0); mobDirty=false; }
+      if(y<heroH){ const t=now/1000; drawGrass(reduce?0:t); try{ drawBirds(reduce?4:t); }catch(_){} } }
+    else if(inHero||!iDone||Math.abs(target-cur)>0.0005){
+      applyScroll(cur);
+      // трава часть сцены: после закрепления уезжает вместе с ней, без отдельного сдвига
+      const t=now/1000; drawGrass(reduce?0:t); try{ drawBirds(reduce?4:t); }catch(_){}
+    }
+    }catch(err){ if(!tick.err){ tick.err=1; console.warn('scene',err); } }
+  }
+  const birdsEl=flockV, topBar=document.querySelector('.top');
+  let lastY=scrollY;
+  addEventListener('scroll',()=>{
+    readScroll();
+    const y=scrollY, d=y-lastY;
+    // прячем сразу (12 px вниз), а возвращаем только после 90 px прокрутки вверх — меню не выскакивает от лёгкого движения
+    topBar.classList.toggle('mini',y>120);
+    if(y<=120){ topBar.classList.remove('hide'); lastY=y; }
+    else if(!topBar.classList.contains('hide')){   // меню видно: отсчёт от самой верхней точки, медленная прокрутка вниз тоже копится
+      if(d>12){ topBar.classList.add('hide'); lastY=y; } else if(d<0) lastY=y; }
+    else {                                           // меню спрятано: отсчёт от самой нижней точки
+      if(d<-90){ topBar.classList.remove('hide'); lastY=y; } else if(d>0) lastY=y; }
+  },{passive:true});
+  let lastW=innerWidth; addEventListener('resize',()=>{ if(MOB&&innerWidth===lastW) return; lastW=innerWidth; layout(); });   // телефон: панель Safari меняет высоту окна — сцену не перестраиваем
+  layout(); cur=target; requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
