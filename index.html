@@ -24,6 +24,9 @@
 <meta name="twitter:description" content="Концепт сайта для закупщиков: 21 вкус кваса, лимонадов и МожноЖе из Мурома. Доставка бесплатно, отсрочка оплаты 21 день.">
 <meta name="twitter:image" content="https://timofeev-design.github.io/rodanika/img/og.jpg?v=3">
 <meta name="vk:image" content="https://timofeev-design.github.io/rodanika/img/og.jpg?v=3">
+<script>/* видео птиц начинает качаться первым, до картинок и шрифтов */
+(function(){ var v=document.createElement('video'); v.muted=true; v.defaultMuted=true; v.playsInline=true; v.setAttribute('muted',''); v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline',''); v.preload='auto'; v.loop=false;
+  var saf=/^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent); v.src=saf?'vid/flock-a.mov':'vid/flock-a.webm'; try{v.load();}catch(e){} window.__flockV=v; })();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -280,7 +283,7 @@
       <g id="bandMarks" fill="#F5E8CF"></g>
     </svg>
   </div>
-  <section id="price" class="blocks"><iframe id="blocksFrame" data-src="blocks/index.html?v=1797416854" scrolling="no" title="За что Роданику любят покупатели и каталог 21 вкуса"></iframe></section>
+  <section id="price" class="blocks"><iframe id="blocksFrame" data-src="blocks/index.html?v=1797416935" scrolling="no" title="За что Роданику любят покупатели и каталог 21 вкуса"></iframe></section>
 </main>
 
 <script>
@@ -626,12 +629,12 @@
   /* Птицы — видео настоящей стаи (превью iStock 1322351568, зелёный фон вырезается на лету).
      Тот же полёт, что в прототипе v10: один пролёт по кругу, справа налево, ×0,85;
      слой прижат к левому краю экрана — первая птица всегда улетает за край. */
-  const flockV=document.createElement('video');
+  const flockV=window.__flockV||document.createElement('video');
   flockV.muted=true; flockV.defaultMuted=true; flockV.playsInline=true; flockV.setAttribute('muted',''); flockV.setAttribute('playsinline',''); flockV.setAttribute('webkit-playsinline','');
   Object.assign(flockV,{preload:'auto',loop:false});
   /* фон вырезан заранее: Safari — HEVC с прозрачностью, остальные — WebM VP9 с прозрачностью. Кадр не копируется в WebGL — легко и без подвисаний */
   const isSaf=/^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
-  flockV.src=isSaf?'vid/flock-a.mov':'vid/flock-a.webm';
+  if(!flockV.src) flockV.src=isSaf?'vid/flock-a.mov':'vid/flock-a.webm';
   flockV.setAttribute('aria-hidden','true'); flockV.id='flockV';
   flockV.style.cssText='position:absolute;left:0;top:0;width:10px;height:auto;opacity:.9;pointer-events:none;visibility:hidden;will-change:transform';
   $('birds').after(flockV);
@@ -640,6 +643,7 @@
   function cvSize(){ if(!useCv) return; bc.style.display='block'; bc.width=Math.round(vw*dpr); bc.height=Math.round(vh*dpr); bc.style.width=vw+'px'; bc.style.height=vh+'px'; }
   flockV.addEventListener('error',()=>{ flockV.style.display='none'; useCv=true; if(!sprite.src) sprite.src='img/birds-sprite.webp'; cvSize(); });
   flockV.addEventListener('loadedmetadata',()=>{flockV.playbackRate=0.85});
+  if(flockV.readyState>=1) flockV.playbackRate=0.85; if(flockV.error){ flockV.style.display='none'; useCv=true; sprite.src='img/birds-sprite.webp'; }   // видео начало качаться раньше этого кода
   const FVW=768,FVH=432, F_END=3.88, F_PAUSE=innerWidth<720?5000:6000;   // ролик начинается с бывших 0,15 с
   let fWait=false, fStarted=false;
   function flockPos(){ const dk=vw>=720, SC=dk?0.88:0.8, w=Math.max(vw,vh*0.95)*SC, h=w*FVH/FVW;
