@@ -280,7 +280,7 @@
       <g id="bandMarks" fill="#F5E8CF"></g>
     </svg>
   </div>
-  <section id="price" class="blocks"><iframe id="blocksFrame" data-src="blocks/index.html?v=1797414617" scrolling="no" title="За что Роданику любят покупатели и каталог 21 вкуса"></iframe></section>
+  <section id="price" class="blocks"><iframe id="blocksFrame" data-src="blocks/index.html?v=1797416854" scrolling="no" title="За что Роданику любят покупатели и каталог 21 вкуса"></iframe></section>
 </main>
 
 <script>
@@ -297,7 +297,7 @@
   /* заставка: таймлайн в секундах от готовности фото и шрифта */
   const veil=$('veil'), sun=$('sun'), topEl=document.querySelector('.top');
   const outC=t=>1-Math.pow(1-t,3), outQ=t=>1-Math.pow(1-t,4);
-  let iT0=null, iT=reduce?99:0, iDone=reduce, riseY=0, camZ=1, gI=reduce?1:0, birdsAt=reduce?0:3.0, titleGo=false, topGo=false;
+  let iT0=null, iT=reduce?99:0, iDone=reduce, riseY=0, camZ=1, gI=reduce?1:0, birdsAt=reduce?0:1.2, titleGo=false, topGo=false;
   if(reduce) document.body.classList.remove('intro');
   { let n=0; const lines=[...title.querySelectorAll('.ln>span')];
     lines.forEach((sp,li)=>{ const txt=sp.textContent; sp.textContent='';
@@ -317,7 +317,7 @@
   function introStart(){ if(iT0!==null||reduce) return; iT0=performance.now(); }
   { const im=new Image(); im.src='img/scene.webp';
     Promise.all([im.decode().catch(()=>{}), ...[...document.querySelectorAll('#stage img')].map(i=>i.decode().catch(()=>{})), document.fonts?document.fonts.ready:0]).then(()=>introStart());
-    setTimeout(introStart,2500); }
+    setTimeout(introStart,1800); }
   function intro(now){
     if(iDone) return;
     if(iT0===null){ veil.style.opacity='1'; return; }
