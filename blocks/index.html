@@ -329,6 +329,7 @@
   /* каталог на телефоне: один экран — заголовок, линейки, бутылка, название с описанием, выбор вкуса */
   #mcat{display:none}
   html.lphn #fit{display:none!important}
+  .btn,.nav .mb,.nav .mp a,.hc .soc a{pointer-events:none;cursor:default}   /* концепт: прайс, меню и соцсети не нажимаются */
   /* телефон: заголовок стоит целиком, картинки раскрываются по очереди и раздвигают слова (бутылки → лист у «совестью» → стакан у «детям») */
   .st.part .pill{width:0;margin-left:0;margin-right:0;opacity:0;transition:width .8s cubic-bezier(.65,0,.25,1),margin .8s cubic-bezier(.65,0,.25,1),opacity .5s ease;transition-delay:calc(var(--pi)*.45s + .15s),calc(var(--pi)*.45s + .15s),calc(var(--pi)*.45s + .9s)}   /* сначала слова расходятся, потом в готовом месте проявляется картинка целиком — без растягивания и выезда */
   .st.part.in .pill{width:var(--pw,1.6em);margin-left:var(--pml,.16em);margin-right:var(--pmr,.04em);opacity:1}   /* --pw/--pml/--pmr — родные размеры картинки, замеряются перед стартом */
@@ -616,7 +617,7 @@
 </defs>
 </svg></div></div>
   <div class="thr" aria-hidden="true"><div class="thm"></div></div>
-  <div class="tile crd cf" style="left:994px;top:83px;width:422px;height:593.03px;--s:.563218"><div class="in"><div class="body bf"><img class="bm" src="img/cards/card-fam-fridge.webp" alt=""><p class="tx tf">Каждый новый вкус<br>сначала пробуют наши<br>семьи, а&nbsp;потом&nbsp;—<br>ваши покупатели</p></div><svg class="cardsvg" role="img" aria-label="Пробуем всей семьёй. Ваши покупатели пьют то же, что пьёт наша семья. Настолько мы уверены в качестве" viewBox="0 0 696 873" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <div class="tile crd cf" style="left:994px;top:83px;width:422px;height:593.03px;--s:.563218"><div class="in"><div class="body bf"><img class="bm" src="img/cards/card-fam-fridge.webp" alt=""><p class="tx tf">Каждый новый вкус<br>сначала пробуют<br>наши семьи, а&nbsp;потом&nbsp;—<br>ваши покупатели</p></div><svg class="cardsvg" role="img" aria-label="Пробуем всей семьёй. Ваши покупатели пьют то же, что пьёт наша семья. Настолько мы уверены в качестве" viewBox="0 0 696 873" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g>
 <g>
 <g>
@@ -1210,7 +1211,8 @@ const vid=love.querySelector('.cv-vid'); let vidOn=false;
   const A=.64, B=2.06,   /* ролик — только хвост после падения (с 6,9 с исходника): 1,4 МБ вместо 5,6 */ XF=.5, FPS=20, N=199, TE=N/FPS, PV0=1+.83/1.9; let PV=PV0;   // ролик до конца (9,95 с); идёт и после закрепления, пока карточки не уйдут за край окна
   if(!PHN) vid.src='img/cards/limonad-loop.mp4';   /* ролик задаётся здесь: телефон не качает лишний файл компьютера */
   if(reduce){ if(PHN) vid.src='img/cards/limonad-full-m.mp4'; vid.preload='auto'; vid.classList.add('on'); vid.addEventListener('loadeddata',()=>{ vid.currentTime=vid.duration-.05; },{once:true}); return; }
-  if(PHN){ vid.poster='img/cards/limonad-full-m.webp'; vid.preload='auto'; vid.src='img/cards/limonad-full-m.mp4'; vid.loop=true; vid.muted=true; vid.autoplay=true; vid.classList.add('on'); vid.play().catch(()=>{});
+  if(PHN){ vid.defaultPlaybackRate=vid.playbackRate=.8; vid.addEventListener('loadedmetadata',()=>{ vid.playbackRate=.8; });   /* ролик на 20 % медленнее — спокойнее */
+    vid.poster='img/cards/limonad-full-m.webp'; vid.preload='auto'; vid.src='img/cards/limonad-full-m.mp4'; vid.loop=true; vid.muted=true; vid.autoplay=true; vid.classList.add('on'); vid.play().catch(()=>{});
     new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting) vid.play().catch(()=>{}); else vid.pause(); }),{rootMargin:'200px 0px'}).observe(vid.closest('.crd'));
     return; }   // телефон: без закрепления и покадровой прокрутки — ролик в карточке идёт по кругу
   love.classList.add('scn'); thm.append(vid); vid.preload='auto';

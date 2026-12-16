@@ -104,6 +104,7 @@
   .facts span{display:block;margin-top:8px;font:500 13px/1.35 'Noto Sans',sans-serif}
   .cta{display:inline-flex;align-items:center;height:68px;padding:0 44px;border-radius:99px;background:#D6324A;color:#fff;font:700 20px/1 'Noto Sans',sans-serif;text-decoration:none;transition:transform .15s ease,background .2s}
   .cta:hover{background:#C2283F}.cta:active{transform:scale(.97)}
+  .cta,.menu,.soc a{pointer-events:none;cursor:default}   /* концепт: прайс, меню и соцсети не нажимаются */
 
   /* заставка: золотой час проявляется из света — сцена встаёт из засветки, строки заголовка выходят снизу, трава вырастает, пролетает стая, последней появляется шапка */
   .veil{position:absolute;inset:0;z-index:7;background:#FFF3DA;pointer-events:none;will-change:opacity}
@@ -260,7 +261,7 @@
       <g id="bandMarks" fill="#F5E8CF"></g>
     </svg>
   </div>
-  <section id="price" class="blocks"><iframe id="blocksFrame" data-src="blocks/index.html?v=1797384939" scrolling="no" title="За что Роданику любят покупатели и каталог 21 вкуса"></iframe></section>
+  <section id="price" class="blocks"><iframe id="blocksFrame" data-src="blocks/index.html?v=1797385463" scrolling="no" title="За что Роданику любят покупатели и каталог 21 вкуса"></iframe></section>
 </main>
 
 <script>
@@ -406,7 +407,7 @@
     CH=GH+GDROP;   // холст травы на высоту экрана плюс запас снизу: легче кадр; трава остаётся на месте и низом сливается с травой на фото
     [gc,gbc,gnc].forEach((c,i)=>{c.width=Math.round(vw*gD[i]); c.height=Math.round(CH*gD[i]); c.style.height=CH+'px';});
     heroH=hero.offsetHeight;
-    bc.width=bc.height=1; bc.style.display='none'; if(typeof flockPos==='function') try{ flockPos(); }catch(_){}
+    bc.width=bc.height=1; bc.style.display='none'; if(typeof cvSize==='function') cvSize(); if(typeof flockPos==='function') try{ flockPos(); }catch(_){}
     makeGrads();
     buildGrass();
     if(MOB) mobLayout(); }
@@ -615,7 +616,10 @@
   flockV.setAttribute('aria-hidden','true'); flockV.id='flockV';
   flockV.style.cssText='position:absolute;left:0;top:0;width:10px;height:auto;opacity:.9;pointer-events:none;visibility:hidden;will-change:transform';
   $('birds').after(flockV);
-  flockV.addEventListener('error',()=>{ flockV.style.display='none'; });   // ролик не открылся — просто без птиц, сцена не стоит
+  /* своя стая на холсте (спрайт img/birds-sprite.png) — когда ролика нет: на публичном сайте видео iStock не выкладывается */
+  var useCv=false;
+  function cvSize(){ if(!useCv) return; bc.style.display='block'; bc.width=Math.round(vw*dpr); bc.height=Math.round(vh*dpr); bc.style.width=vw+'px'; bc.style.height=vh+'px'; }
+  flockV.addEventListener('error',()=>{ flockV.style.display='none'; useCv=true; cvSize(); });
   flockV.addEventListener('loadedmetadata',()=>{flockV.playbackRate=0.85});
   const FVW=768,FVH=432, F_END=3.88, F_PAUSE=innerWidth<720?5000:6000;   // ролик начинается с бывших 0,15 с
   let fWait=false, fStarted=false;
@@ -624,6 +628,14 @@
     flockV.style.left=(dk?-vw*0.23:0)+'px'; flockV.style.top=((dk?vh*0.45:ty0+title.offsetHeight+58*vw/390)-h*0.42)+'px'; }   /* компьютер: стая ниже заголовка, сдвинута влево — улетает за левый край */
   function drawBirds(t){
     if(reduce) return;
+    if(useCv){ bx.setTransform(dpr,0,0,dpr,0,0); bx.clearRect(0,0,vw,vh);
+      if(!iDone&&iT<birdsAt){ passStart=-99; return; }
+      const DUR=vw<720?4.2:5.2, U=Math.max(0.75,vw/1440);
+      if(t-passStart>DUR+F_PAUSE/1000) newPass(t);
+      const dk=vw>=720, baseY=dk?vh*0.4:ty0+title.offsetHeight+58*vw/390, el=t-passStart; bx.globalAlpha=.9;
+      birds.forEach(b=>{ const pb=el*b.v/DUR; const x=vw+40*U+b.dx-pb*(vw+620*U); if(x<-80||x>vw+700*U) return;
+        const y=baseY+b.dy-b.rise*smooth(pb)+Math.sin(t*b.bf+b.bph)*b.br; drawBird(x,y,b,t,-0.06,smooth(1-x/vw)); });
+      bx.globalAlpha=1; return; }
     if(!iDone&&iT<birdsAt){ if(!flockV.paused) flockV.pause(); fStarted=false; return; }
     if(!fStarted){ fStarted=true; flockV.currentTime=0; flockV.style.visibility='visible'; flockV.play().catch(()=>{}); }
     if(!fWait&&(flockV.ended||flockV.currentTime>=F_END)){ fWait=true; flockV.pause(); flockV.style.visibility='hidden';
