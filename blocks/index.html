@@ -1203,7 +1203,7 @@ const vid=love.querySelector('.cv-vid'); let vidOn=false;
   const ux0=vb0.x+(x0-fx)/fs, uy0=vb0.y+(y0-fy)/fs, ux1=vb0.x+(x1-fx)/fs, uy1=vb0.y+(y1-fy)/fs;
   sv.querySelectorAll('path,rect,use,image,text,circle,ellipse,polygon,line').forEach(e=>{ if(!keep(e)&&!e.closest('defs,clipPath,mask,pattern')) e.style.visibility='hidden'; });
   const vb=sv.viewBox.baseVal, w=ux1-ux0, h=uy1-uy0; sv.setAttribute('aria-hidden','true'); sv.classList.add('bdg');
-  const PN=innerWidth<720, P=tile.classList.contains('ck')?(PN?[311,118,.84,0]:[311,90,.63,0]):tile.classList.contains('cl')?(PN?[164,146,.57,-8]:[164,147,.52,-8]):(PN?[174,152,.57,4]:[146,136,.52,4]);   // телефон: бейджи кваса и семьи крупнее   // масштаб подобран так, чтобы главные строки бейджей были одной высоты   // центр в координатах макета, масштаб бейджа на экране — у всех один
+  const PN=innerWidth<720, P=tile.classList.contains('ck')?(PN?[311,118,.84,0]:[311,90,.63,0]):tile.classList.contains('cl')?(PN?[164,151,.57,-8]:[164,147,.52,-8]):(PN?[174,152,.57,4]:[146,136,.52,4]);   // телефон: бейджи кваса и семьи крупнее   // масштаб подобран так, чтобы главные строки бейджей были одной высоты   // центр в координатах макета, масштаб бейджа на экране — у всех один
   const sc=P[2]*(+tile.dataset.ps||1)/(parseFloat(tile.style.getPropertyValue('--s'))||1), body=tile.querySelector('.body'); body.append(sv);
   const L=P[0]-(ux0-vb.x)*sc-w*sc/2, T=P[1]-(uy0-vb.y)*sc-h*sc/2;
   sv.style.width=(vb.width*sc)+'px'; sv.style.height=(vb.height*sc)+'px'; sv.style.left=L+'px'; sv.style.top=T+'px';
