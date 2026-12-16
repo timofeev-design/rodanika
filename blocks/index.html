@@ -92,13 +92,12 @@
   .card .swap{display:flex;flex-direction:column;gap:26px}
   .card h3{font-weight:700;font-size:30px;line-height:1.02;letter-spacing:-.03em;color:#FFF7EE;white-space:nowrap}
   .card p{font-weight:600;font-size:16.6px;line-height:1.25;color:#FFF3E2;max-width:280px;min-height:40px;text-wrap:balance}
-  .facts{display:flex;gap:30px;justify-content:space-between;align-items:flex-start}
+  .facts{display:flex;gap:34px;align-items:flex-start}
   .facts>div{min-width:0}
   .facts b{display:block;font-weight:800;font-size:15px;color:#FFE2BF;line-height:22px;letter-spacing:-.02em;white-space:nowrap}
   .facts span{display:block;font-weight:700;font-size:11.5px;line-height:1.1;color:rgba(255,247,238,.92);margin-top:3px;white-space:nowrap}
   .facts .sug b,#mcat .mfacts .sug b{display:flex;align-items:center;height:22px;color:#FFE2BF}   /* значок — на строке значений, подпись — на строке подписей */
   .facts .sug span,#mcat .mfacts .sug span{white-space:nowrap}
-  #mcat .mfacts .sug{margin-left:5px}
   #mcat .mfacts .sug b{height:1.2em}
   .nosug{width:20px;height:20px;flex:none}
   .cta{height:43px;display:grid;place-items:center;border-radius:14.6px;background:var(--bg);
@@ -331,10 +330,9 @@
   #mcat{display:none}
   html.lphn #fit{display:none!important}
   /* телефон: заголовок стоит целиком, картинки раскрываются по очереди и раздвигают слова (бутылки → лист у «совестью» → стакан у «детям») */
-  .st.part .pill{width:0;margin-left:0;margin-right:0;opacity:0;transition:width .95s cubic-bezier(.65,0,.25,1),margin .95s cubic-bezier(.65,0,.25,1),opacity .35s linear;transition-delay:calc(var(--pi)*.45s + .15s)}
+  .st.part .pill{width:0;margin-left:0;margin-right:0;opacity:0;transition:width .8s cubic-bezier(.65,0,.25,1),margin .8s cubic-bezier(.65,0,.25,1),opacity .5s ease;transition-delay:calc(var(--pi)*.45s + .15s),calc(var(--pi)*.45s + .15s),calc(var(--pi)*.45s + .9s)}   /* сначала слова расходятся, потом в готовом месте проявляется картинка целиком — без растягивания и выезда */
   .st.part.in .pill{width:var(--pw,1.6em);margin-left:var(--pml,.16em);margin-right:var(--pmr,.04em);opacity:1}   /* --pw/--pml/--pmr — родные размеры картинки, замеряются перед стартом */
-  .st.part .pill img.up{opacity:0;translate:0 .35em;transition:opacity .35s linear,translate .8s cubic-bezier(.2,.9,.25,1);transition-delay:calc(var(--pi)*.45s + .7s)}
-  .st.part.in .pill img.up{opacity:1;translate:0 0}
+  .st.part .pill img.up{opacity:1;translate:none;transition:none}
   /* телефон: подписи карточек подъезжают снизу; каталог — заголовок, линейки, товар, описание, ряд, кнопка по очереди */
   html.rvph .crd .body .tx{opacity:0;translate:0 26px;transition:opacity .6s ease,translate .9s cubic-bezier(.2,.9,.25,1)}
   html.rvph .crd .body .tx.rin{opacity:1;translate:0 0}
@@ -534,7 +532,7 @@
 <image id="image0_k1" width="1218" height="1291" preserveAspectRatio="none" href="img/cards/card-kvas.jpg"/>
 </defs>
 </svg></div></div>
-  <div class="tile crd cl" style="left:548px;top:83px;width:422px;height:593.03px;--s:.563218"><div class="in"><div class="vbg"></div><div class="body bl"><p class="tx tl">Выбираем только<br>натуральное сырьё,<br>которое гарантирует<br>пользу и&nbsp;безопасность<br>наших напитков</p><div class="vbox lv" style="--lvy:130px;--lvf:260px"><video class="cv-vid on" src="img/cards/limonad-loop.mp4" muted="" playsinline="" preload="auto" aria-hidden="true"></video></div></div><svg class="cardsvg" role="img" aria-label="100% натуральные ингредиенты. Выбираем только натуральное сырьё, которое гарантирует пользу и безопасность наших напитков" viewBox="0 0 696 882" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <div class="tile crd cl" style="left:548px;top:83px;width:422px;height:593.03px;--s:.563218"><div class="in"><div class="vbg"></div><div class="body bl"><p class="tx tl">Выбираем только<br>натуральное сырьё,<br>которое гарантирует<br>пользу и&nbsp;безопасность<br>наших напитков</p><div class="vbox lv" style="--lvy:130px;--lvf:260px"><video class="cv-vid on" muted="" playsinline="" preload="none" aria-hidden="true"></video></div></div><svg class="cardsvg" role="img" aria-label="100% натуральные ингредиенты. Выбираем только натуральное сырьё, которое гарантирует пользу и безопасность наших напитков" viewBox="0 0 696 882" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g>
 <g>
 <g>
@@ -774,22 +772,22 @@ document.fonts&&document.fonts.ready.then(()=>place(cur())); setTimeout(()=>plac
 /* тексты — со страниц каталога rodanika.ru; bg — номер фона, c — цвет краёв фона, t — цвет света сверху */
 const LINES={
  kvas:{name:'Квас',vol:'1 л',h:640,bb:5,fx:-15,fy:-15,a0:8.3,a1:-12,bx:-112,by:-58,bs:.8,es:.92,items:[
-  {n:'Живой домашний',dx:45,img:'k-domashnij',bg:1,a:'Хлеб',as:'ржаной и пшеничный',t:'Хлебный',ts:'традиционный вкус',d:'Традиционный квас из воды, закваски и хлебной крошки'},
-  {n:'Окрошечный',img:'k-okroshechnyj',bg:2,a:'Хлеб',as:'ржаной и пшеничный',t:'Хлебный',ts:'с ноткой брожения',d:'Хлебный аромат с ноткой брожения. Нефильтрованный, для окрошки'},
-  {n:'Малиновый',img:'k-malinovyj',bg:3,a:'Малина',as:'натуральный аромат',t:'Ягодный',ts:'мягкий и свежий',d:'Хлебно-солодовая основа с ароматом спелой малины'},
-  {n:'Зимний',dx:35,img:'k-zimnij',bg:4,a:'Вишня',as:'и корица',t:'Пряный',ts:'ягоды и специи',d:'Аромат зимних специй и ягод: вишнёвый сок и корица'},
-  {n:'Тёмный солод',dx:45,img:'k-solod-thumb',bg:5,a:'Солод',as:'ржаной и ячменный',t:'Насыщенный',ts:'с лёгкой сладостью',d:'Насыщенный вкус ржаного и ячменного солода с глубокими хлебными нотами'},
-  {n:'Имбирный',dx:45,img:'k-imbirnyj',bg:6,a:'Имбирь',as:'и лимон',t:'Пряный',ts:'с цитрусовой свежестью',d:'Солодовый вкус с пряностью имбиря и лёгкой цитрусовой свежестью'},
-  {n:'Монастырский',dx:35,img:'k-monastyrskij',bg:7,a:'Груша',as:'абрикос и яблоко',t:'Мягкий',ts:'с фруктовыми нотками',d:'Мягкий солодовый вкус с нотками груши, абрикоса и яблока'},
-  {n:'Богатырский',dx:40,img:'k-bogatyrskij',bg:8,a:'Солод',as:'и закваска',t:'Насыщенный',ts:'солодовый',d:'Насыщенный живой квас с выразительным солодовым вкусом'},
+  {n:'Живой домашний',kc:'19,2',cb:'4,8',dx:45,img:'k-domashnij',bg:1,a:'Хлеб',as:'ржаной и пшеничный',t:'Хлебный',ts:'традиционный вкус',d:'Традиционный квас из воды, закваски и хлебной крошки'},
+  {n:'Окрошечный',kc:'19',cb:'4,7',img:'k-okroshechnyj',bg:2,a:'Хлеб',as:'ржаной и пшеничный',t:'Хлебный',ts:'с ноткой брожения',d:'Хлебный аромат с ноткой брожения. Нефильтрованный, для окрошки'},
+  {n:'Малиновый',kc:'19,9',cb:'4,8',img:'k-malinovyj',bg:3,a:'Малина',as:'натуральный аромат',t:'Ягодный',ts:'мягкий и свежий',d:'Хлебно-солодовая основа с ароматом спелой малины'},
+  {n:'Зимний',kc:'23,2',cb:'4,6',dx:35,img:'k-zimnij',bg:4,a:'Вишня',as:'и корица',t:'Пряный',ts:'ягоды и специи',d:'Аромат зимних специй и ягод: вишнёвый сок и корица'},
+  {n:'Тёмный солод',kc:'16,8',cb:'4,2',dx:45,img:'k-solod-thumb',bg:5,a:'Солод',as:'ржаной и ячменный',t:'Насыщенный',ts:'с лёгкой сладостью',d:'Насыщенный вкус ржаного и ячменного солода с глубокими хлебными нотами'},
+  {n:'Имбирный',kc:'20,2',cb:'4,8',dx:45,img:'k-imbirnyj',bg:6,a:'Имбирь',as:'и лимон',t:'Пряный',ts:'с цитрусовой свежестью',d:'Солодовый вкус с пряностью имбиря и лёгкой цитрусовой свежестью'},
+  {n:'Монастырский',kc:'19,4',cb:'4,7',dx:35,img:'k-monastyrskij',bg:7,a:'Груша',as:'абрикос и яблоко',t:'Мягкий',ts:'с фруктовыми нотками',d:'Мягкий солодовый вкус с нотками груши, абрикоса и яблока'},
+  {n:'Богатырский',kc:'20',cb:'4,5',dx:40,img:'k-bogatyrskij',bg:8,a:'Солод',as:'и закваска',t:'Насыщенный',ts:'солодовый',d:'Насыщенный живой квас с выразительным солодовым вкусом'},
  ]},
  lim:{name:'Лимонады',vol:'0,33 л',h:660,bb:5,fx:0,fy:-30,a0:8.3,a1:-12,bx:-109,by:-46,bs:.745,es:.96,items:[
-  {n:'Апельсин',img:'l-apelsin',bg:9,a:'Апельсин',as:'и лимон, сок',t:'Цитрусовый',ts:'умеренно сладкий',d:'Солнечный цитрусовый вкус с умеренной сладостью'},
-  {n:'Грейпфрут',img:'l-grejpfrut',bg:10,a:'Грейпфрут',as:'красный, сок',t:'Бодрящий',ts:'с горчинкой',d:'Цитрусовый вкус с благородной горечью грейпфрута'},
-  {n:'Манго-маракуйя',img:'l-mango',bg:11,a:'Манго',as:'и маракуйя, сок',t:'Тропический',ts:'нежный и сочный',d:'Нежный сочный тропический вкус манго и маракуйи'},
-  {n:'Яблоко-груша',img:'l-yabloko',bg:12,a:'Груша',as:'и яблоко, сок',t:'Фруктовый',ts:'с карамельными нотками',d:'Аромат груши и яблока с лёгкими карамельными нотками'},
-  {n:'Имбирный эль',img:'l-el',bg:13,a:'Имбирь',as:'лайм и можжевельник',t:'С огоньком',ts:'освежающий',d:'Освежает с огоньком: имбирь, лайм и пряные травы'},
-  {n:'Лесные ягоды',img:'l-yagody',bg:14,a:'Клюква',as:'и брусника, сок',t:'Ягодный',ts:'с кислинкой',d:'Яркий ягодный вкус с приятной кислинкой и травяными нотками'},
+  {n:'Апельсин',kc:'60',cb:'15',img:'l-apelsin',bg:9,a:'Апельсин',as:'и лимон, сок',t:'Цитрусовый',ts:'умеренно сладкий',d:'Солнечный цитрусовый вкус с умеренной сладостью'},
+  {n:'Грейпфрут',kc:'40',cb:'9',img:'l-grejpfrut',bg:10,a:'Грейпфрут',as:'красный, сок',t:'Бодрящий',ts:'с горчинкой',d:'Цитрусовый вкус с благородной горечью грейпфрута'},
+  {n:'Манго-маракуйя',kc:'45',cb:'11',img:'l-mango',bg:11,a:'Манго',as:'и маракуйя, сок',t:'Тропический',ts:'нежный и сочный',d:'Нежный сочный тропический вкус манго и маракуйи'},
+  {n:'Яблоко-груша',kc:'40',cb:'9,5',img:'l-yabloko',bg:12,a:'Груша',as:'и яблоко, сок',t:'Фруктовый',ts:'с карамельными нотками',d:'Аромат груши и яблока с лёгкими карамельными нотками'},
+  {n:'Имбирный эль',kc:'17,6',cb:'4,4',img:'l-el',bg:13,a:'Имбирь',as:'лайм и можжевельник',t:'С огоньком',ts:'освежающий',d:'Освежает с огоньком: имбирь, лайм и пряные травы'},
+  {n:'Лесные ягоды',kc:'36',cb:'9',img:'l-yagody',bg:14,a:'Клюква',as:'и брусника, сок',t:'Ягодный',ts:'с кислинкой',d:'Яркий ягодный вкус с приятной кислинкой и травяными нотками'},
  ]},
  mz:{name:'МожноЖе',vol:'0,33 л',h:545,bb:2,a0:8.3,a1:-12,bx:-100,by:-57,bs:.83,es:.86,items:[
   {n:'Вишня и миндаль',kc:'14,8',cb:'3,7',img:'m-vishnya',bg:15,a:'Вишня',as:'и миндаль',d:'Яркая сочная вишня с мягкими нотками миндаля'},
@@ -804,7 +802,7 @@ const LINES={
 /* цвета краёв и света каждого фона — замерены по картинкам */
 const BG={1:['#bc6e2c','#fcdc9f'],2:['#a26928','#e8bd76'],3:['#b80f36','#fdd0a3'],4:['#4b120a','#863629'],5:['#300d04','#81462d'],6:['#d08113','#fdf8a9'],7:['#be3908','#fdcf5e'],8:['#570e01','#f49b2b'],9:['#ee6b08','#fde981'],10:['#e65c60','#fdefe5'],11:['#eb7b1e','#fce69c'],12:['#bac546','#fcfbba'],13:['#b07314','#fce793'],14:['#560118','#e05a71'],15:['#7c0722','#fb819a'],16:['#de5866','#fdb4b6'],17:['#c4115e','#ff7ab0'],18:['#e76b18','#fdce55'],19:['#4c9a16','#edfcaf'],20:['#0297a4','#befaea'],21:['#2c0128','#cc50a7']};
 const ORDER=['kvas','lim','mz'];
-const FACTS=(L,it)=>`<div><b>${L.vol}</b><span>объём</span></div>`+(it.kc?`<div><b>${it.cb} г</b><span>углеводы</span></div><div><b>${it.kc}</b><span>ккал</span></div><div class="sug"><b><svg class="nosug" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5 33 12.5v15L20 35 7 27.5v-15Z M7 12.5 20 20l13-7.5 M20 20v15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M8 37 32 3" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></b><span>без сахара</span></div>`:`<div><b>${it.a}</b><span>${it.as}</span></div><div><b>${it.t}</b><span>${it.ts}</span></div>`);
+const FACTS=(L,it)=>`<div><b>${L.vol}</b><span>объём</span></div>`+(it.kc?`<div><b>${it.cb} г</b><span>углеводы</span></div><div><b>${it.kc}</b><span>ккал</span></div>`+(L.name==='МожноЖе'?`<div class="sug"><b><svg class="nosug" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5 33 12.5v15L20 35 7 27.5v-15Z M7 12.5 20 20l13-7.5 M20 20v15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M8 37 32 3" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></b><span>без сахара</span></div>`:``):`<div><b>${it.a}</b><span>${it.as}</span></div><div><b>${it.t}</b><span>${it.ts}</span></div>`);
 
 const stage=document.getElementById('stage'), cans=document.getElementById('cans'), list=document.getElementById('list'), env=document.getElementById('env');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -837,8 +835,9 @@ const DIM={15:1}, EY={15:30};
 const bgSrc=n=>`img/bg${String(n).padStart(2,'0')}.webp`;
 /* все 21 фон грузятся сразу, чтобы переход не показывал пустой цвет */
 window.rodCatPreload=()=>{ if(window.rodCatPreload.on) return; window.rodCatPreload.on=1;   // каталог заранее: все бутылки трёх линеек и 21 фон — после кадров падения
-  Object.values(LINES).forEach(L=>L.items.forEach(it=>{ preload(`img/${it.img}.webp`); if(it.img.startsWith('k-')) preload(`img/${it.img}-lbl.webp`); }));
-  Object.keys(BG).forEach(n=>preload(bgSrc(n))); };
+  const one=it=>{ preload(`img/${it.img}.webp`); preload(bgSrc(it.bg)); if(it.img.startsWith('k-')) preload(`img/${it.img}-lbl.webp`); };
+  const first=LINES[window.rodCatFirst||'mz']||LINES.mz; first.items.forEach(one);   // сначала линейка, открытая первой
+  setTimeout(()=>Object.values(LINES).forEach(L=>L!==first&&L.items.forEach(one)),900); };
 setTimeout(()=>window.rodCatPreload(),14000);
 function showEnv(bg){
   const src=bgSrc(bg); env.style.setProperty('--dim',DIM[bg]||0); env.style.setProperty('--ey',(EY[bg]||0)+'px');
@@ -1209,8 +1208,9 @@ const vid=love.querySelector('.cv-vid'); let vidOn=false;
 (()=>{ const thr=love.querySelector('.thr'), thm=thr&&thr.querySelector('.thm'), card=love.querySelector('.crd.cl');
   if(!thr||!card||!vid) return;
   const A=.64, B=2.06,   /* ролик — только хвост после падения (с 6,9 с исходника): 1,4 МБ вместо 5,6 */ XF=.5, FPS=20, N=199, TE=N/FPS, PV0=1+.83/1.9; let PV=PV0;   // ролик до конца (9,95 с); идёт и после закрепления, пока карточки не уйдут за край окна
-  if(reduce){ vid.classList.add('on'); vid.addEventListener('loadeddata',()=>{ vid.currentTime=vid.duration-.05; },{once:true}); return; }
-  if(PHN){ vid.src='img/cards/limonad-full-m.mp4'; vid.loop=true; vid.muted=true; vid.autoplay=true; vid.classList.add('on'); vid.play().catch(()=>{});
+  if(!PHN) vid.src='img/cards/limonad-loop.mp4';   /* ролик задаётся здесь: телефон не качает лишний файл компьютера */
+  if(reduce){ if(PHN) vid.src='img/cards/limonad-full-m.mp4'; vid.preload='auto'; vid.classList.add('on'); vid.addEventListener('loadeddata',()=>{ vid.currentTime=vid.duration-.05; },{once:true}); return; }
+  if(PHN){ vid.poster='img/cards/limonad-full-m.webp'; vid.preload='auto'; vid.src='img/cards/limonad-full-m.mp4'; vid.loop=true; vid.muted=true; vid.autoplay=true; vid.classList.add('on'); vid.play().catch(()=>{});
     new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting) vid.play().catch(()=>{}); else vid.pause(); }),{rootMargin:'200px 0px'}).observe(vid.closest('.crd'));
     return; }   // телефон: без закрепления и покадровой прокрутки — ролик в карточке идёт по кругу
   love.classList.add('scn'); thm.append(vid); vid.preload='auto';
