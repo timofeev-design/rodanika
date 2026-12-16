@@ -26,7 +26,7 @@
 <meta name="vk:image" content="https://timofeev-design.github.io/rodanika/img/og.jpg?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
   :root{--sky:#F5E8CF;--ink:#3B1A12;--red:#8F1B22;--btn:#E0262B}
   *{box-sizing:border-box;margin:0;padding:0}
@@ -60,7 +60,7 @@
 
   /* сцена 1440×900, вписывается «по обложке» */
   .stage{position:absolute;left:0;top:0;width:1472px;height:950px;transform-origin:0 0;will-change:transform}
-  .scene{position:absolute;left:0;top:50px;width:1472px;height:1320px;background:url(img/scene.jpg) 0 0/100% 100% no-repeat}   /* фото 1472×920 + продление вниз в тёплую тень, без стыка */
+  .scene{position:absolute;left:0;top:50px;width:1472px;height:1320px;background:url(img/scene.webp) 0 0/100% 100% no-repeat}   /* фото 1472×920 + продление вниз в тёплую тень, без стыка */
   .scene::after{display:none}
   .lbl{position:absolute;display:block;pointer-events:none}   /* настоящие этикетки поверх фото: чёткие на любом экране, свет и цвет взяты со сцены */
   .fadeout{position:absolute;left:0;right:0;top:100vh;height:400px;pointer-events:none;background:linear-gradient(rgba(30,18,8,0),rgba(30,18,8,.16) 30%,rgba(30,18,8,.38) 65%,rgba(30,18,8,.55))}   /* низ с травой слегка затемнён: кнопка контрастнее, переход к ленте мягче; фото видно */
@@ -149,7 +149,7 @@
   .after{min-height:60vh;background:#5a1426;color:#f5e8cf;display:grid;place-items:center;font:600 18px/1.4 'Noto Sans',sans-serif;text-align:center;padding:40px}
 
   .mob,#sext{display:none}
-  #sext{position:absolute;left:0;top:0;width:1472px;height:1320px;transform-origin:0 0;background:url(img/scene.jpg) 0 0/100% 100% no-repeat}
+  #sext{position:absolute;left:0;top:0;width:1472px;height:1320px;transform-origin:0 0;background:url(img/scene.webp) 0 0/100% 100% no-repeat}
   @media (max-width:719px){
     /* телефон: шапка — логотип по центру, справа бургер без подложки, соцсети и контакты убраны */
     .top{grid-template-columns:44px 1fr 44px;align-items:center;padding:12px 14px}
@@ -246,15 +246,15 @@
         <div class="sh far" style="left:447px;top:688px;width:166px;height:52px"></div>
         <div class="sh cast" style="left:471px;top:690px;width:120px;height:32px"></div>
         <div class="sh ao" style="left:489px;top:699px;width:82px;height:8px"></div>
-        <div class="p" style="left:478px;top:273px;width:104px;--m:url(img/limonad.png);filter:brightness(.95) saturate(.93)"><img src="img/limonad.png" alt="Лимонад «Апельсин», стекло 0,33 л"></div>
+        <div class="p" style="left:478px;top:273px;width:104px;--m:url(img/limonad.webp);filter:brightness(.95) saturate(.93)"><img src="img/limonad.webp" alt="Лимонад «Апельсин», стекло 0,33 л"></div>
         <div class="sh far" style="left:578px;top:700px;width:285px;height:52px"></div>
         <div class="sh cast" style="left:618px;top:702px;width:204px;height:32px"></div>
         <div class="sh ao" style="left:651px;top:711px;width:138px;height:8px"></div>
-        <div class="p" style="left:642px;top:177px;width:156px;--m:url(img/kvas.png)"><img src="img/kvas.png" alt="Квас «Живой домашний», ПЭТ 1 л"></div>
+        <div class="p" style="left:642px;top:177px;width:156px;--m:url(img/kvas.webp)"><img src="img/kvas.webp" alt="Квас «Живой домашний», ПЭТ 1 л"></div>
         <div class="sh far" style="left:803px;top:710px;width:224px;height:52px"></div>
         <div class="sh cast" style="left:835px;top:712px;width:160px;height:32px"></div>
         <div class="sh ao" style="left:861px;top:721px;width:109px;height:8px"></div>
-        <div class="p" style="left:859px;top:436px;width:112px;--m:url(img/mozhnozhe.png)"><img src="img/mozhnozhe.png" alt="МожноЖе «Вишня-миндаль», банка 0,33 л"></div>
+        <div class="p" style="left:859px;top:436px;width:112px;--m:url(img/mozhnozhe.webp)"><img src="img/mozhnozhe.webp" alt="МожноЖе «Вишня-миндаль», банка 0,33 л"></div>
         <div class="badge" style="left:356px;top:118px;--r:5deg;width:226px"><div class="bd"><span class="icw"><svg class="ic ic-truck" viewBox="0 0 34 26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M2 4h18v15H2z"/><path d="M20 9h7l5 5v5H20"/><circle cx="8" cy="20.5" r="3" fill="#8E1B3A"/><circle cx="26" cy="20.5" r="3" fill="#8E1B3A"/></svg></span><b>0&nbsp;₽</b><small>Бесплатная доставка<br>до&nbsp;вашего склада</small></div></div>
         <div class="badge" style="left:644px;top:1px;--r:-6deg"><div class="bd"><span class="icw"><svg class="ic ic-shop" viewBox="0 0 32 30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 13v14h24V13"/><path class="awn" d="M2.5 6.5 5 2h22l2.5 4.5v2.2a3.7 3.7 0 0 1-6.75 2.1 3.7 3.7 0 0 1-6.75 0 3.7 3.7 0 0 1-6.75 0A3.7 3.7 0 0 1 2.5 8.7z"/><path d="M9.25 2v8.8M16 2v8.8M22.75 2v8.8"/><path d="M13 27v-7h6v7"/></svg></span><b>15&nbsp;000</b><small>магазинов<br>уже выбрали нас</small></div></div>
         <div class="badge" style="left:924px;top:221px;--r:-4deg"><div class="bd"><span class="icw"><svg class="ic ic-cal" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="5" width="24" height="22" rx="5"/><path d="M3 12h24M10 2v6M20 2v6"/><path class="chk" d="M10 19l3 3 6-6" pathLength="1"/></svg></span><b>21&nbsp;день</b><small>отсрочка оплаты<br>за&nbsp;поставку</small></div></div>
@@ -280,7 +280,7 @@
       <g id="bandMarks" fill="#F5E8CF"></g>
     </svg>
   </div>
-  <section id="price" class="blocks"><iframe id="blocksFrame" data-src="blocks/index.html?v=1797412881" scrolling="no" title="За что Роданику любят покупатели и каталог 21 вкуса"></iframe></section>
+  <section id="price" class="blocks"><iframe id="blocksFrame" data-src="blocks/index.html?v=1797414617" scrolling="no" title="За что Роданику любят покупатели и каталог 21 вкуса"></iframe></section>
 </main>
 
 <script>
@@ -315,7 +315,7 @@
       if(scrollY>innerHeight*3.2){ loadBlocks(true); return; }
       clearTimeout(st); if(scrollY>innerHeight*0.6) st=setTimeout(loadBlocks,220); },{passive:true}); } }   // блоки ниже грузятся после пролёта птиц — не мешают им
   function introStart(){ if(iT0!==null||reduce) return; iT0=performance.now(); }
-  { const im=new Image(); im.src='img/scene.jpg';
+  { const im=new Image(); im.src='img/scene.webp';
     Promise.all([im.decode().catch(()=>{}), ...[...document.querySelectorAll('#stage img')].map(i=>i.decode().catch(()=>{})), document.fonts?document.fonts.ready:0]).then(()=>introStart());
     setTimeout(introStart,2500); }
   function intro(now){
@@ -609,7 +609,7 @@
         br:rnd(5,12)*U, bf:rnd(1.1,2.2), bph:rnd(0,6.28)});
     }
   }
-  const sprite=new Image(); sprite.src='img/birds-sprite.png';
+  const sprite=new Image();   // кадры нарисованной стаи качаются, только если видео не загрузилось
   // один взмах по углу крыла: вниз (60 % времени) — вверх, полвверх, ровно, полвниз, вниз; вверх (40 %) — крыло сложено, снова вверх
   const BEAT=[[0,0.12],[4,0.24],[2,0.36],[1,0.48],[3,0.62],[5,0.84],[0,1]];
   function drawBird(x,y,b,t,tilt,pg){
@@ -635,10 +635,10 @@
   flockV.setAttribute('aria-hidden','true'); flockV.id='flockV';
   flockV.style.cssText='position:absolute;left:0;top:0;width:10px;height:auto;opacity:.9;pointer-events:none;visibility:hidden;will-change:transform';
   $('birds').after(flockV);
-  /* своя стая на холсте (спрайт img/birds-sprite.png) — когда ролика нет: на публичном сайте видео iStock не выкладывается */
+  /* своя стая на холсте (спрайт img/birds-sprite.webp) — когда ролика нет: на публичном сайте видео iStock не выкладывается */
   var useCv=false;
   function cvSize(){ if(!useCv) return; bc.style.display='block'; bc.width=Math.round(vw*dpr); bc.height=Math.round(vh*dpr); bc.style.width=vw+'px'; bc.style.height=vh+'px'; }
-  flockV.addEventListener('error',()=>{ flockV.style.display='none'; useCv=true; cvSize(); });
+  flockV.addEventListener('error',()=>{ flockV.style.display='none'; useCv=true; if(!sprite.src) sprite.src='img/birds-sprite.webp'; cvSize(); });
   flockV.addEventListener('loadedmetadata',()=>{flockV.playbackRate=0.85});
   const FVW=768,FVH=432, F_END=3.88, F_PAUSE=innerWidth<720?5000:6000;   // ролик начинается с бывших 0,15 с
   let fWait=false, fStarted=false;
