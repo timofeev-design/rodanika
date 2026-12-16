@@ -92,13 +92,13 @@
   .card .swap{display:flex;flex-direction:column;gap:26px}
   .card h3{font-weight:700;font-size:30px;line-height:1.02;letter-spacing:-.03em;color:#FFF7EE;white-space:nowrap}
   .card p{font-weight:600;font-size:16.6px;line-height:1.25;color:#FFF3E2;max-width:280px;min-height:40px;text-wrap:balance}
-  .facts{display:flex;gap:30px;align-items:flex-start}
+  .facts{display:flex;gap:30px;justify-content:space-between;align-items:flex-start}
   .facts>div{min-width:0}
   .facts b{display:block;font-weight:800;font-size:15px;color:#FFE2BF;line-height:22px;letter-spacing:-.02em;white-space:nowrap}
-  .facts span{display:block;font-weight:700;font-size:11.5px;line-height:1.1;color:rgba(255,247,238,.92);margin-top:3px;max-width:104px}
+  .facts span{display:block;font-weight:700;font-size:11.5px;line-height:1.1;color:rgba(255,247,238,.92);margin-top:3px;white-space:nowrap}
   .facts .sug b,#mcat .mfacts .sug b{display:flex;align-items:center;height:22px;color:#FFE2BF}   /* значок — на строке значений, подпись — на строке подписей */
   .facts .sug span,#mcat .mfacts .sug span{white-space:nowrap}
-  .facts .sug,#mcat .mfacts .sug{margin-left:5px}
+  #mcat .mfacts .sug{margin-left:5px}
   #mcat .mfacts .sug b{height:1.2em}
   .nosug{width:20px;height:20px;flex:none}
   .cta{height:43px;display:grid;place-items:center;border-radius:14.6px;background:var(--bg);
@@ -332,7 +332,7 @@
   html.lphn #fit{display:none!important}
   /* телефон: заголовок стоит целиком, картинки раскрываются по очереди и раздвигают слова (бутылки → лист у «совестью» → стакан у «детям») */
   .st.part .pill{width:0;margin-left:0;margin-right:0;opacity:0;transition:width .95s cubic-bezier(.65,0,.25,1),margin .95s cubic-bezier(.65,0,.25,1),opacity .35s linear;transition-delay:calc(var(--pi)*.45s + .15s)}
-  .st.part.in .pill{width:1.6em;margin:0 .04em 0 .16em;opacity:1}
+  .st.part.in .pill{width:var(--pw,1.6em);margin-left:var(--pml,.16em);margin-right:var(--pmr,.04em);opacity:1}   /* --pw/--pml/--pmr — родные размеры картинки, замеряются перед стартом */
   .st.part .pill img.up{opacity:0;translate:0 .35em;transition:opacity .35s linear,translate .8s cubic-bezier(.2,.9,.25,1);transition-delay:calc(var(--pi)*.45s + .7s)}
   .st.part.in .pill img.up{opacity:1;translate:0 0}
   /* телефон: подписи карточек подъезжают снизу; каталог — заголовок, линейки, товар, описание, ряд, кнопка по очереди */
@@ -1124,11 +1124,12 @@ function frame(t){
   if(vis&&!reduce&&!still){ requestAnimationFrame(frame); } else running=false;
 }
 function kick(){ if(!running){ running=true; requestAnimationFrame(frame);} }
-if(!reduce&&embedded&&!PHN) st.classList.add('anim');
+const partPrep=()=>st.querySelectorAll('.pill').forEach(p=>{const c=getComputedStyle(p); p.style.setProperty('--pw',c.width); p.style.setProperty('--pml',c.marginLeft); p.style.setProperty('--pmr',c.marginRight);});
+if(!reduce&&embedded&&!PHN){ partPrep(); st.classList.add('part'); }   /* компьютер: заголовок стоит, картинки раскрываются и раздвигают слова — как на телефоне */
 /* телефон: те же появления, что на компьютере, но по появлению на экране (наблюдатель считает от окна телефона, прокрутку из родителя не ждём).
    Один раз: слова заголовка выезжают, пилюли раскрываются; подписи карточек подъезжают; каталог собирается по очереди. */
 if(!reduce&&PHN&&'IntersectionObserver' in window){
-  st.classList.add('part'); document.documentElement.classList.add('rvph');
+  partPrep(); st.classList.add('part'); document.documentElement.classList.add('rvph');
   const once=(el,cls,th)=>{ const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add(cls); io.unobserve(e.target); } }),{threshold:th}); io.observe(el); };
   once(st,'in',.2);
   love.querySelectorAll('.crd .body .tx').forEach(t=>once(t,'rin',.4));
