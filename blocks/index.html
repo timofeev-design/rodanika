@@ -1211,8 +1211,7 @@ const vid=love.querySelector('.cv-vid'); let vidOn=false;
   const A=.64, B=2.06,   /* ролик — только хвост после падения (с 6,9 с исходника): 1,4 МБ вместо 5,6 */ XF=.5, FPS=20, N=199, TE=N/FPS, PV0=1+.83/1.9; let PV=PV0;   // ролик до конца (9,95 с); идёт и после закрепления, пока карточки не уйдут за край окна
   if(!PHN) vid.src='img/cards/limonad-loop.mp4';   /* ролик задаётся здесь: телефон не качает лишний файл компьютера */
   if(reduce){ if(PHN) vid.src='img/cards/limonad-full-m.mp4'; vid.preload='auto'; vid.classList.add('on'); vid.addEventListener('loadeddata',()=>{ vid.currentTime=vid.duration-.05; },{once:true}); return; }
-  if(PHN){ vid.defaultPlaybackRate=vid.playbackRate=.8; vid.addEventListener('loadedmetadata',()=>{ vid.playbackRate=.8; });   /* ролик на 20 % медленнее — спокойнее */
-    vid.poster='img/cards/limonad-full-m.webp'; vid.preload='auto'; vid.src='img/cards/limonad-full-m.mp4'; vid.loop=true; vid.muted=true; vid.autoplay=true; vid.classList.add('on'); vid.play().catch(()=>{});
+  if(PHN){ vid.poster='img/cards/limonad-full-m.webp'; vid.preload='auto'; vid.src='img/cards/limonad-full-m.mp4'; vid.loop=true; vid.muted=true; vid.autoplay=true; vid.classList.add('on'); vid.play().catch(()=>{});
     new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting) vid.play().catch(()=>{}); else vid.pause(); }),{rootMargin:'200px 0px'}).observe(vid.closest('.crd'));
     return; }   // телефон: без закрепления и покадровой прокрутки — ролик в карточке идёт по кругу
   love.classList.add('scn'); thm.append(vid); vid.preload='auto';
