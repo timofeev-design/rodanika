@@ -328,7 +328,8 @@
   html.lphn .crd .vbox.lv{--lvy:250px!important;--lvf:430px!important}
   html.lphn .crd .body .tq,html.lphn .crd .body .tf{text-wrap:balance}   /* подписи ровными строками, без «гармошки» */
   html.lphn .crd .body .tf{right:15px;left:348px;top:calc(71px + 4px / var(--s,1))}
-  html.lphn .crd .body.bk .bm{transform-origin:50% 50%;transform:translateY(18px) scale(1.12)}   /* фото кваса закрывает карточку целиком, без полосы */
+  html.lphn .crd .body.bk .bm{transform-origin:50% 50%;transform:translateY(8px) scale(1.12)}   /* бутылка на 10 px выше */
+  html.lphn .crd .body .tq .ln{display:block} html.lphn .crd .body .tq .ln.gap{margin-top:.45em}   /* квас: строки по смыслу, между двумя мыслями воздух */   /* фото кваса закрывает карточку целиком, без полосы */
   /* каталог на телефоне: один экран — заголовок, линейки, бутылка, название с описанием, выбор вкуса */
   #mcat{display:none}
   html.lphn #fit{display:none!important}
@@ -1062,7 +1063,7 @@ const PHN=innerWidth<720;
 if(PHN){ document.documentElement.classList.add('lphn');   // телефон: пилюля над строкой, «Делаем напитки,» одной строкой, лист перед «совестью»
   const ps=[...st.querySelectorAll('.pill')], P=f=>ps.find(p=>(p.getAttribute('style')||'').includes(f)).outerHTML.replace('class="pill','class="pill'+(f==='pop-grp2'?' big':''));
   love.querySelectorAll('.crd .tx br').forEach(b=>b.replaceWith(' '));
-  { const tq=love.querySelector('.crd.ck .tq'); if(tq) tq.innerHTML='Рецепты проверены временем, а\u00a0разливаем на\u00a0современной линии. Вкус\u00a0одинаковый от\u00a0партии к\u00a0партии'; }   // в карточках строки переносятся сами по ширине
+  { const tq=love.querySelector('.crd.ck .tq'); if(tq) tq.innerHTML='<span class="ln">Рецепты проверены временем,</span><span class="ln">а\u00a0разливаем</span><span class="ln">на\u00a0современной\u00a0линии.</span><span class="ln gap">Вкус\u00a0одинаковый</span><span class="ln">от\u00a0партии к\u00a0партии</span>'; }   // в карточках строки переносятся сами по ширине
   st.innerHTML=P('pop-grp2')+'<br>Делаем напитки,<br>которые с\u00a0чистой<br>'+P('pill5-leaf')+' совестью<br>даём своим родителям и\u00a0детям'+P('pop-kid2'); }
 if(PH){ document.documentElement.classList.add('lph'); document.documentElement.style.setProperty('--lw',LW+'px'); st.style.width=(LW-40)+'px';
   st.querySelectorAll('br').forEach(b=>b.before(' '));
