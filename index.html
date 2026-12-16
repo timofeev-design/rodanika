@@ -27,6 +27,7 @@
 <script>/* видео птиц начинает качаться первым, до картинок и шрифтов */
 (function(){ var v=document.createElement('video'); v.muted=true; v.defaultMuted=true; v.playsInline=true; v.setAttribute('muted',''); v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline',''); v.preload='auto'; v.loop=false;
   var saf=/^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent); v.src=saf?'vid/flock-a.mov':'vid/flock-a.webm'; try{v.load();}catch(e){} window.__flockV=v; })();</script>
+<link rel="preload" as="image" href="img/scene-ext.webp" media="(max-width:719px)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -152,7 +153,7 @@
   .after{min-height:60vh;background:#5a1426;color:#f5e8cf;display:grid;place-items:center;font:600 18px/1.4 'Noto Sans',sans-serif;text-align:center;padding:40px}
 
   .mob,#sext{display:none}
-  #sext{position:absolute;left:0;top:0;width:1472px;height:1320px;transform-origin:0 0;background:url(img/scene.webp) 0 0/100% 100% no-repeat}
+  #sext{position:absolute;left:0;top:0;width:1472px;height:1320px;transform-origin:0 0;background:#3b2c14 url(img/scene-ext.webp) 0 0/100% 100% no-repeat;-webkit-mask:linear-gradient(transparent,#000 200px);mask:linear-gradient(transparent,#000 200px)}   /* продолжение травы без зеркала: верх растворяется в фото, стыка нет */
   @media (max-width:719px){
     /* телефон: шапка — логотип по центру, справа бургер без подложки, соцсети и контакты убраны */
     .top{grid-template-columns:44px 1fr 44px;align-items:center;padding:12px 14px}
@@ -283,7 +284,7 @@
       <g id="bandMarks" fill="#F5E8CF"></g>
     </svg>
   </div>
-  <section id="price" class="blocks"><iframe id="blocksFrame" data-src="blocks/index.html?v=1797418113" scrolling="no" title="За что Роданику любят покупатели и каталог 21 вкуса"></iframe></section>
+  <section id="price" class="blocks"><iframe id="blocksFrame" data-src="blocks/index.html?v=1797418355" scrolling="no" title="За что Роданику любят покупатели и каталог 21 вкуса"></iframe></section>
 </main>
 
 <script>
@@ -447,7 +448,7 @@
     const top=Math.round(bot+44); mobEl.style.top=top+'px';
     { let ex=$('sext'); if(!ex){ ex=document.createElement('div'); ex.id='sext'; ex.setAttribute('aria-hidden','true'); stage.after(ex); }
       const sz=Ss, tx=vw/2-736*sz, ty=A0+716*S0-752*sz;
-      ex.style.transform=`translate(${tx}px,${ty+(1370+1320)*sz-2}px) scale(${sz},${-sz})`; }
+      ex.style.transform=`translate(${tx}px,${ty+(1370-220)*sz}px) scale(${sz})`; }
     const k=vw/390; FH=Math.round(top+mobEl.offsetHeight+255*k);   // от кнопки до ленты столько же воздуха, сколько от ленты до блока 2   // лента слева выше всего — кнопка остаётся над ней
     document.querySelector('.band').style.setProperty('--bk',k);
     hero.style.setProperty('--fh',FH+'px'); hero.style.setProperty('--H',FH+'px');
@@ -684,17 +685,21 @@
     try{ const iz=str.indexOf('ЗА',3); bandP=L(iz); sepAt=sepIdx.map(ci=>L(ci)+(t.getSubStringLength(ci,1)+ls)/2); }catch(_){ bandP=0; sepAt=null; }
     t.remove(); bandLast=null; };
   measure(); if(document.fonts) document.fonts.ready.then(measure);
+  /* точки дуги заранее, через 1 px: getPointAtLength в каждом кадре на iPhone дорогой и давал рывки */
+  let arcLut=null, arcD=null, bandNow=0;
+  const arcPt=L=>{ const d=arcEl.getAttribute('d'); if(d!==arcD){ arcD=d; arcLut=[]; for(let i=0;i<=Math.ceil(arcLen);i++){ const q=arcEl.getPointAtLength(Math.min(arcLen,i)); arcLut.push([q.x,q.y]); } }
+    const i=Math.max(0,Math.min(arcLut.length-2,L|0)), f=L-i, a=arcLut[i], b=arcLut[i+1]; return [a[0]+(b[0]-a[0])*f, a[1]+(b[1]-a[1])*f]; };
   function band(){
     const r=bandSvg.getBoundingClientRect(); if(r.bottom<-50||r.top>vh+50) return;
     if(!bandP) measure(); if(!bandP) return;
     const k=clamp((vh-r.top)/(vh+r.height),0,1);          // 0 — полоса появилась снизу, 1 — ушла вверх
     // в финальном кадре первого экрана фраза читается целиком слева: «За что Роданику любят покупатели ✺»
     const restTop=r.top+scrollY-(heroH-vh), kRest=clamp((vh-restTop)/(vh+r.height),0,1);
-    const o=MOB?+(24-(performance.now()/1000*62)%bandP).toFixed(2):Math.round((300-bandP+(kRest-k)*600)*4)/4; if(o===bandLast) return; bandLast=o;   // телефон: строка бежит сама, ровно и быстро
+    const o=MOB?+(24-(bandNow/1000*48)%bandP).toFixed(2):Math.round((300-bandP+(kRest-k)*600)*4)/4; if(o===bandLast) return; bandLast=o;   // телефон: строка бежит сама, ровно и быстро
     bandTp.setAttribute('startOffset',o);
     markEls.forEach((el,m)=>{ const along=o+(sepAt?sepAt[m]:-1e4);
       if(along<30||along>arcLen-30){ el.setAttribute('visibility','hidden'); return; }
-      const p=arcEl.getPointAtLength(along), q=arcEl.getPointAtLength(Math.min(arcLen,along+1)), a=Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI;
+      const P=arcPt(along), Q=arcPt(along+2), a=Math.atan2(Q[1]-P[1],Q[0]-P[0])*180/Math.PI, p={x:P[0],y:P[1]};
       el.setAttribute('visibility','visible');
       el.setAttribute('transform','translate('+p.x.toFixed(1)+','+p.y.toFixed(1)+') rotate('+a.toFixed(1)+')'); });
   }
@@ -718,7 +723,7 @@
   function tick(now){
     requestAnimationFrame(tick);   // следующий кадр заказан заранее: ошибка в кадре не останавливает сцену
     try{
-    const dt=Math.min(0.05,(now-last)/1000); last=now; DT=dt; try{ band(); }catch(_){} intro(now);
+    const dt=Math.min(0.05,(now-last)/1000); last=now; DT=dt; bandNow=now; try{ band(); }catch(_){} intro(now);
     cur+=(target-cur)*(1-Math.exp(-dt/0.05));  // почти вплотную за прокруткой: сцена не догоняет и не дёргается
     const y=scrollY, inHero=y<heroH;             // ниже первого блока сцену не перерисовываем
     if(MOB){ if(!iDone||mobDirty){ applyScroll(0); mobDirty=false; }
