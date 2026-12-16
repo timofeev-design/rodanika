@@ -1102,6 +1102,8 @@ const ings=ING.map((o,i)=>{ const el=document.createElement('div'); el.className
   const im=new Image(); im.src='img/ing/'+o.s+'.webp'; im.alt=''; if(o.m) im.style.transform='scaleX(-1)'; im.onerror=()=>el.remove(); el.append(im); box.append(el);
   return Object.assign({el,ph:i*1.7},o); });
 let frTop=null, vh=innerHeight, running=false, shown=false;
+/* заголовок раскрывается только когда шрифт и картинки пилюль готовы — иначе слова перескакивают при подмене шрифта, а пилюли открываются пустыми */
+let stReady=false, stWant=false; const stIn=on=>{ stWant=on; if(stReady) st.classList.toggle('in',on); };
 const k=LK;
 const cl=v=>v<0?0:v>1?1:v, eo=p=>1-Math.pow(1-p,3);
 function frame(t){
@@ -1110,8 +1112,8 @@ function frame(t){
   const vis=still||(lt<vh+40&&lt+H>-40);
   // фраза
   const stTop=still?0:lt+38*K;
-  if(!shown&&!PHN&&(still||stTop<vh*.9)){ shown=true; st.classList.add('in'); }
-  else if(shown&&!still&&stTop>vh*1.02){ shown=false; st.classList.remove('in'); }
+  if(!shown&&!PHN&&((still&&!embedded)||(!still&&stTop<vh*.9))){ shown=true; stIn(true); }   // внутри главной ждём настоящую прокрутку, не открываем заранее
+  else if(shown&&!still&&stTop>vh*1.02){ shown=false; stIn(false); }
   // карточки
   cards.forEach((c,i)=>{ let e=1, o=1;
     if(!still){ const y=lt+c.top*K, lag=(c.left>900?.07:c.left>500?.035:0)*vh; const p=cl((vh*.97-lag-y)/(vh*.42)); e=eo(p); o=cl(p*2.4); }
@@ -1132,14 +1134,18 @@ function frame(t){
   if(vis&&!reduce&&!still){ requestAnimationFrame(frame); } else running=false;
 }
 function kick(){ if(!running){ running=true; requestAnimationFrame(frame);} }
-const partPrep=()=>st.querySelectorAll('.pill').forEach(p=>{const c=getComputedStyle(p); p.style.setProperty('--pw',c.width); p.style.setProperty('--pml',c.marginLeft); p.style.setProperty('--pmr',c.marginRight);});
+const partPrep=()=>st.querySelectorAll('.pill').forEach(p=>{const c=getComputedStyle(p), f=parseFloat(c.fontSize)||1, em=v=>(parseFloat(v)/f).toFixed(4)+'em'; p.style.setProperty('--pw',em(c.width)); p.style.setProperty('--pml',em(c.marginLeft)); p.style.setProperty('--pmr',em(c.marginRight));});   // в em: размер шрифта может поменяться — пилюля остаётся по месту
+{ const urls=[...st.querySelectorAll('.pill')].flatMap(p=>[(p.style.backgroundImage.match(/url\(["']?([^"')]+)/)||[])[1], ...[...p.querySelectorAll('img')].map(i=>i.src)]).filter(Boolean);
+  const dec=u=>{ const im=new Image(); im.src=u; return (im.decode?im.decode():Promise.resolve()).catch(()=>{}); };
+  const ready=()=>{ if(stReady) return; stReady=true; if(stWant) requestAnimationFrame(()=>requestAnimationFrame(()=>st.classList.add('in'))); };
+  Promise.all([document.fonts?document.fonts.ready:0, ...urls.map(dec)]).then(ready); setTimeout(ready,4000); }
 if(!reduce&&embedded&&!PHN){ partPrep(); st.classList.add('part'); }   /* компьютер: заголовок стоит, картинки раскрываются и раздвигают слова — как на телефоне */
 /* телефон: те же появления, что на компьютере, но по появлению на экране (наблюдатель считает от окна телефона, прокрутку из родителя не ждём).
    Один раз: слова заголовка выезжают, пилюли раскрываются; подписи карточек подъезжают; каталог собирается по очереди. */
 if(!reduce&&PHN&&'IntersectionObserver' in window){
   partPrep(); st.classList.add('part'); document.documentElement.classList.add('rvph');
   const once=(el,cls,th)=>{ const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add(cls); io.unobserve(e.target); } }),{threshold:th}); io.observe(el); };
-  once(st,'in',.2);
+  { const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ stIn(true); io.unobserve(st); } }),{threshold:.2}); io.observe(st); }
   love.querySelectorAll('.crd .body .tx').forEach(t=>once(t,'rin',.4));
   const mc=document.getElementById('mcat'); if(mc) once(mc,'rin',.12);
 }
